@@ -112,66 +112,84 @@
   }
 })
 
-// Enumerate ordered pairs, including the diagonal, rather than entering bar heights.
-#let counts(xs) = range(4 * q + 1).map(n => xs.filter(a => (n - a) in xs).len())
-#let sum-profile() = panel(480, 159, () => {
-  let left = counts(prefix)
-  let right = counts(partners)
-  let both = counts(prefix + partners)
-  let x(n) = 29 + 10.9 * n
-  let y(r) = 136 - 17.4 * r
-  let striped(cx, top, bottom) = {
-    tile(cx - 3.8, top, 7.6, bottom - top, rust)
-    for i in range(3, calc.floor(bottom - top), step: 4) {
-      segment(cx - 3.8, top + i, cx + 3.8, top + i, stroke: 0.75pt + white)
+// S = powers of two. Inside the kth block, log₂(x/q_k) = log₂(2 - 2⁻ⁱ).
+// Each strip is one octave wide; the breaks omit the intervening octaves.
+#let blocks() = panel(236, 112, () => {
+  let y(t) = 73 - 20 * t
+  let level = 2 / calc.ln(2)
+  for t in (0, 1, 2) {
+    note(8, y(t), str(t), width: 9, size: 8pt, color: muted)
+    if t > 0 { segment(16, y(t), 222, y(t)) }
+  }
+  segment(16, y(level), 222, y(level), stroke: dashed)
+  note(35, 6, $2 \/ log 2$, width: 42, size: 8.5pt, color: muted)
+  note(164, 6, [Guaranteed count $\/ log n$], width: 115, size: 8.5pt, color: rust)
+  for (k, m) in (2, 32, calc.pow(2, 36)).enumerate() {
+    let a = 24 + 70 * k
+    let b = a + 40
+    let top = y((2 * m + 1) / ((m + 1) * calc.ln(2)))
+    segment(a - 8, 73, b + 12, 73, stroke: axis)
+    for t in (a, b) { segment(t, 73, t, 76, stroke: axis) }
+    segment(b, 73, b, top, stroke: 1.35pt + rust)
+    mark(b, top, 2.5, rust)
+    note(a, 85, if k == 2 { $m_2$ } else { str(m) }, width: 21, size: 8.5pt)
+    note(b, 85, if k == 2 { $m_2+1$ } else { str(m + 1) }, width: 33, size: 8.5pt)
+    tile(a, 97, b - a, 9, rgb("d9ecec"))
+    for i in range(calc.min(m + 1, 9)) {
+      let x = a + 40 * calc.log(2 - calc.pow(0.5, i), base: 2)
+      segment(x, 97, x, 106, stroke: 1.15pt + blue)
     }
+    for dx in (13, 16) { segment(b + dx, 76, b + dx + 3, 70, stroke: axis) }
   }
-  for r in (0, 2, 4, 6) {
-    segment(23, y(r), 470, y(r), stroke: if r == 0 { axis } else { guide })
-    note(13, y(r), str(r), width: 15)
-  }
-  for (n, total) in both.enumerate() {
-    let same = left.at(n) + right.at(n)
-    if same > 0 { tile(x(n) - 3.8, y(same), 7.6, y(0) - y(same), blue) }
-    if total > same { striped(x(n), y(total), y(same)) }
-    if calc.rem(n, 5) == 0 {
-      segment(x(n), 136, x(n), 139, stroke: axis)
-      note(x(n), 148, str(n), width: 19)
-    }
-  }
-  note(79, 10, [Ordered representations], width: 125, size: 10pt)
-  mark(276, 10, 3.3, blue)
-  note(317, 10, [Same side], width: 68, size: 9.5pt)
-  striped(371, 6, 14)
-  note(424, 10, [Opposite sides], width: 90, size: 9.5pt)
-  note(474, 148, $n$, width: 10)
-  segment(x(20) + 7, y(6) + 5, x(20) + 23, y(6) + 5, stroke: 0.75pt + rust)
-  note(x(20) + 83, y(6) + 5, [Six ways to make 20], width: 116, color: rust, size: 10pt)
+  note(8, 101, $R$, width: 12, size: 10pt, color: blue)
+  note(221, 100, $dots.h$, width: 17, color: blue)
+  note(220, 62, $log_2 n$, width: 31, size: 8pt)
 })
 
-#let words() = panel(480, 111, () => {
-  let bits = ((1,), (0, 1), (1, 1, 0), (0, 0, 1, 0))
-  let names = ([$2$], [$256$], [$2^27$], [$2^64$])
-  let starts = (102, 182, 281, 406)
-  note(39, 12, [Start], width: 70, color: muted)
-  note(39, 43, [Any word], width: 73, size: 10pt)
-  note(39, 74, [Code for $T$], width: 74, size: 10pt)
-  segment(4, 25, 476, 25)
-  for (k, word) in bits.enumerate() {
-    let cx = starts.at(k)
-    note(cx, 12, names.at(k), size: 10.5pt)
-    for (i, b) in word.enumerate() {
-      let x = cx + 23 * (i - k / 2)
-      for (j, digit) in (b, word.first()).enumerate() {
-        let y = 43 + 31 * j
-        let one = digit == 1
-        tile(x - 10, y - 10, 20, 20, if one { blue } else { white }, stroke: 0.7pt + blue)
-        note(x, y, str(digit), width: 19, size: 11pt, color: if one { white } else { blue })
+// One box per place, not per bit. The narrow band below a place is its filler.
+#let layouts() = panel(480, 85, () => {
+  let x(i) = 77 + 8 * i
+  let row(y, groups) = {
+    let i = 0
+    for (count, c, label, filled) in groups {
+      let left = x(i)
+      for j in range(count) {
+        tile(x(i), y, 7.1, if filled { 7 } else { 11 }, c)
+        if filled { tile(x(i), y + 7, 7.1, 4, rgb("9caaaf")) }
+        i += 1
       }
-      if i == 0 {
-        segment(x, 87, x, 94, stroke: 0.9pt + rust)
-        note(x, 101, $k=#k$, width: 35, color: rust)
+      if label != none {
+        note((left + x(i)) / 2, y - 9, label, width: 120, size: 9pt, color: c)
       }
+    }
+  }
+  note(35, 18, [Fang · 49], width: 68, size: 10pt)
+  row(14, ((16, rust, [16 class indices], false), (1, muted, none, false),
+    (32, blue, [32 coordinates], true)))
+  note(x(16) + 3.5, 5, [Buffer], size: 8.5pt, color: muted)
+  note(35, 60, [Here · 48], width: 68, size: 10pt)
+  row(55, ((32, blue, [32 coordinates], true), (16, rust, [16 class indices], true)))
+  note(115, 77, [Low places], width: 78, color: muted, size: 8.5pt)
+  note(424, 77, [High places], width: 78, color: muted, size: 8.5pt)
+  segment(153, 77, 384, 77, stroke: axis)
+  for dy in (-2.5, 2.5) { segment(384, 77, 379, 77 + dy, stroke: axis) }
+})
+
+// Classify a pair by its later stage, then by the distance to the earlier one.
+#let stage-pairs() = panel(241, 134, () => {
+  let stages = ([$x<X_(j-2)$], $I_(j-2)$, $I_(j-1)$, $I_j$)
+  for i in range(4) {
+    note(69 + 48 * i, 124, stages.at(i), width: 48, size: 9pt)
+    note(21, 14 + 28 * (3 - i), if i == 0 { $y<X_(j-2)$ } else { stages.at(i) }, width: 42, size: 9pt)
+    for k in range(4) {
+      let x = 46 + 48 * i
+      let y = 1 + 28 * (3 - k)
+      let (name, fill, color) = if calc.max(i, k) < 2 { ([–], rgb("f2f4f4"), muted) }
+        else if i == k { ([Same], blue, white) }
+        else if calc.abs(i - k) == 1 { ([Near], rgb("cce4e4"), ink) }
+        else { ([Far], rgb("f7e5d9"), rust) }
+      tile(x, y, 46, 26, fill)
+      note(x + 23, y + 13, name, size: 9.5pt, color: color)
     }
   }
 })

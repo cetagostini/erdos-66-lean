@@ -12,7 +12,7 @@ SUPPLEMENT = ROOT / ".lake/paper/erdos-66-lean.zip"
 def supplement():
     # Include the paper sources too, so extracting the attachment suffices to rebuild it.
     inputs = [
-        "LICENSE", "README.md", "Erdos66/Fang/LICENSE",
+        "LICENSE", "README.md", "Erdos66/Fang/LICENSE", ".github/workflows/palomar.yml",
         "lean-toolchain", "lakefile.toml", "lake-manifest.json",
         "Challenge.lean", "Solution.lean", "Erdos66.lean",
         "comparator.json", "formalization.yaml", "paper/build.py",
