@@ -15,7 +15,8 @@ def supplement():
         "LICENSE", "README.md", "Erdos66/Fang/LICENSE",
         "lean-toolchain", "lakefile.toml", "lake-manifest.json",
         "Challenge.lean", "Solution.lean", "Erdos66.lean",
-        "comparator.json", "formalization.yaml", "paper/build.py", "paper/erdos-66.typ",
+        "comparator.json", "formalization.yaml", "paper/build.py",
+        "paper/erdos-66.typ", "paper/figures.typ",
     ]
     inputs.extend(p.relative_to(ROOT).as_posix() for p in (ROOT / "Erdos66").rglob("*.lean"))
     SUPPLEMENT.parent.mkdir(parents=True, exist_ok=True)
