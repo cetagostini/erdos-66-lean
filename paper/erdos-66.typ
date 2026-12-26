@@ -3,8 +3,8 @@
 #let disclosure = [AI-generated mathematics and exposition; formal proofs checked in Lean 4.]
 #let lead = "Carlos Trujillo"
 #let repo = "https://github.com/cetagostini/erdos-66-lean"
-#let checked = "abf40cd77340afbe0b5b82a7f5709916abb9b60a"
-#let preflight = repo + "/actions/runs/52019109406"
+#let checked = "e1a53856651699bf5e5678791ec5bf50baba43ee"
+#let preflight = repo + "/actions/runs/52021112185"
 #let mathlab = "https://github.com/F1Justin/MathLab/tree/f0f9d9b8d42bcefc034d34df5224a9cdb61180e1/papers/editions/erdos-66-limit/lean"
 #let fang = "https://zenodo.org/records/25121854/files/erdos-66-limit.pdf"
 #let ink = plots.ink
@@ -49,7 +49,7 @@
     #v(4pt)
     #text(size: 10.6pt, fill: ink)[#disclosure]
     #v(2pt)
-    #text(size: 10pt)[_Project lead and internal reviewer:_ #lead #h(7pt) · #h(7pt) December 2026]
+    #text(size: 10pt)[_Project lead:_ #lead · _Review (§7):_ AI for this revision, human for an earlier draft · December 2026]
   ]
   #v(6pt)
   #block(inset: (x: 13pt))[
@@ -65,9 +65,12 @@
 
 Which positions in a set of integers can we change without disturbing its representation limit? For $A ⊆ ℕ={0,1,2,…}$ put
 $ r_(A)(n) = |{(x,y)∈A^2 : x+y=n}|. $
-For $A={2,5,8}$ the sum $10$ occurs three times: $(2,8)$, $(8,2)$ and $(5,5)$. Write $L(A)=c$ if $r_(A)(n) \/ log n → c∈ℝ$ through _all_ integers $n≥2$. We use natural logarithms.
+#block[
+  #set par(justify: false)
+  In ${2,5,8}^2$ three pairs sum to $10$: $(2,8)$, $(8,2)$ and $(5,5)$. Write $L(A)=c$ if $r_(A)(n) \/ log n → c∈ℝ$ along _all_ integers $n≥2$. We use natural logarithms.
+]
 
-Changing one position affects at most two pairs at any sum. The difficulty is to make many changes matter at the same sum, infinitely often, while keeping the starting set's own count small.
+One change affects at most two pairs per sum. Can we make many changes affect the same sum, infinitely often, while keeping the original count small?
 
 *Theorem 1.* Let $S⊆ℕ$, $s(n)=|S∩[0,n]|$ and
 $ σ=limsup_(n→∞) frac(s(n),log n) ∈ [0,∞]. $
@@ -76,24 +79,30 @@ $ limsup_(n→∞) frac(|r_(A)(n)-r_(B)(n)|, log n) ≤ 2σ. $
 (b) If $L(S)=0$, some $R$ with $L(R)=0$ satisfies
 $ limsup_(n→∞) frac(r_(R∪S)(n), log n) = 2σ. $
 
-The upper limit in (b) can be infinite: the quotient then grows without bound along a subsequence. We do not assert that it tends to infinity.
+For $σ=∞$, (b) asserts growth without bound along a subsequence, not convergence to infinity.
 
-Thus $s(n)=o(log n)$ is necessary as well as sufficient for preserving every finite limit. If $σ>0$, adjoining $S$ either spoils the zero limit of the empty set or spoils that of the set $R$ in (b).
+Thus $s(n)=o(log n)$ is the exact condition for preserving every finite limit. If $σ>0$, adjoining $S$ spoils the zero limit of either $∅$ or the set $R$ in (b).
 
-#colbreak()
 == Erdős's question and previous work
 
-Erdős #bib(1) reported that a random set gives a nonzero limit outside a set of sums of density zero. He asked whether one could dispense with the exceptions, and later asked for limit one #bib(2). Erdős and Tetali #bib(6) proved two-sided logarithmic bounds for each fixed number of summands $h≥2$. They count strictly increasing tuples. For $h=2$ we double their count and add the possible diagonal.
+In Erdős's independent random model #bib(1), the ratio almost surely tends to a positive constant outside a set of sums of density zero, but almost surely fails to converge along all integers. Could _any_ set give a nonzero limit without exceptions? Erdős later asked for limit one #bib(2).
 
-How small can the error be? For $c>0$, Erdős and Sárközy #bib(7) ruled out root-mean-square error $o(sqrt(log N))$ about $c log n$ over $n≤N$. Horváth #bib(8) sharpened the pointwise obstruction to
+#colbreak()
+For each fixed $h≥2$, Erdős and Tetali #bib(6) proved two-sided logarithmic bounds for the count of strictly increasing $h$-tuples of summands.
+
+For $c>0$, Erdős and Sárközy #bib(7) ruled out root-mean-square error $o(sqrt(log N))$ about $c log n$ over $n≤N$. Horváth #bib(8) proved
 $ limsup_(n→∞) frac(|r_(A)(n)-c log n|,sqrt(c log n)) ≥ 1. $
 Both results leave room for error $o(log n)$.
 
-Fang #bib(3) proved that every $c>0$ occurs. For #box[$0<c<1$] his sets represent every large integer but contradict Táfula's Conjecture 1.6 #bib(9). For two summands with coefficients one, it predicts an upper limit of at least one for every such basis. Astronage #bib(10) gave a basis with limit zero.
+Fang #bib(3) proved that every $c>0$ occurs. For #box[$0<c<1$] his sets are _bases_: they represent all large integers. Their limit contradicts Táfula's Conjecture 1.6 #bib(9), which predicts a normalized upper limit of at least one for every basis in this two-summand case. Astronage #bib(10) gave a basis with limit zero.
 
-Fang reports JenW1N's Lean verification of the nonzero-limit question on 11 December 2026 #bib(11). Epoch AI's proofs give $1\/4$ and $1$ #bib(12). We claim no priority for Problem 66 or for the criterion.
+Fang reports JenW1N's Lean verification of the nonzero-limit statement on 11 December 2026 #bib(11). Epoch AI #bib(12) gave proofs for $1\/4$ and $1$. We claim no priority.
 
-Theorem 1 uses no existence theorem. For positive limits we reuse #link(mathlab)[Fang's Lean code]. In #link(repo + "/tree/v1.2.0")[v1.2.0], 105 of 141 Lean files bore the MathLab adaptation notice: 13,045 of 39,165 lines. The same 105 files account for 33% of this edition. These totals count whole files, including edits. Parts of `PrescribedLimit.lean` also come from Fang.
+*Deleting from a basis.* Erdős and Nathanson #bib(15) constructed a basis that survives every finite deletion but no infinite one. If the count tends to infinity, some infinite deletion preserves that divergence #bib(16).
+
+They also proved that if the count of pairs $x≤y$ eventually exceeds $a log n$ for some $a>1\/log(4\/3)$, the set contains a minimal basis, one with no proper subbasis #bib(17). Larsen and Larsen #bib(18) showed this fails for some small $a>0$. We fix the positions rather than the basis and ask about preserving a limit.
+
+*Code reuse.* We adapt #link(mathlab)[Fang's Lean code] for existence, not for Theorem 1. The MathLab notice marks 105 of 142 Lean files: 13,045 of 39,475 lines (33%), including edits. Parts of `PrescribedLimit.lean` also come from Fang.
 
 #pagebreak(weak: true)
 = Proof of stability
@@ -177,11 +186,13 @@ _Proof._ Theorem 1(a) gives (i) $⇒$ (ii). Take $B=A∪S$ for (iii). Conversely
 For the powers of two, binary expansion gives $r_(S)(n)≤2$. Testing just the empty set would miss the failure of (iii). The largest upper limit in Theorem 1(b) is $2 \/ log 2 ≈ 2.88539$. At $q=2^5000$, one reflected block already gives
 $ frac(2·5001-1,5001 log 2) ≈ 2.88510. $
 
-*An infinite upper limit.* Let $S$ consist of sums of two distinct powers of two. There are $m(m-1)\/2$ below $2^m$, so $σ=∞$. Yet $r_(S)(n)≤36$. To write $n$ as four powers of two, start with its binary expansion and undo carries by splitting a power into equal halves. There are at most $1·2·3$ ways to reach four terms and at most six choices of two for the first summand. Thus #box[$L(S)=0$].
+*An infinite upper limit.* Let $S$ consist of sums of two distinct powers of two. There are $m(m-1)\/2$ below $2^m$, so $σ=∞$. Yet $r_(S)(n)≤6$, with equality at $15$.
+
+Each summand has two ones in binary. Four ones in $n$ give six choices for the first summand. With three, choose the carry and order the other two. With fewer, unequal summands share a power $a$ and the carry $2a$ must match another power. Thus the pair is $(3a,a+b)$ up to order, with $4a+b=n$. The two powers $4a,b$ are unique up to order. This gives at most four pairs, plus at most one diagonal pair. Thus $L(S)=0$.
 
 == Prescribing membership
 
-Given one set with limit $c$, we can prescribe membership on any $S$ satisfying (i): erase $S$ and put back exactly the requested elements. The limit stays $c$, even if the request changes membership at zero.
+If $L(A)=c$ and $S$ satisfies (i), replace $A∩S$ by any subset of $S$. The limit stays $c$, even if membership at zero changes.
 
 #colbreak()
 
@@ -195,27 +206,29 @@ For $b_k≤n<b_(k+1)$ the total number of reserved positions up to $n$ is at mos
 $ sum_(j=0)^k (j+2) = (k+1)(k+4)\/2, $
 whereas $log n≥(k+1)^3 log 2$. Corollary 3 applies. For each $T⊆ℕ$ put $3b_k$ in the set exactly when $k∈T$. Reading these bits recovers $T$, and there are only continuum many subsets of $ℕ$.#square
 
-For instance, put only ones in the even-numbered words and only zeros in the odd-numbered words. Each set then has arbitrarily long runs of members and arbitrarily long gaps.
+For example, alternating all-one and all-zero words gives arbitrarily long runs of members and gaps.
 
 The positive case depends on the existence proof. Fang claims no independent human check of that proof.
 
-== Does one positive limit suffice?
+= A conditional extension
 
-*Proposition 5 (written argument only).* Assume Fang's Proposition 4 and the sampling estimates of #bib(3), §§5–8. Fix $c>0$. If $L(A∪S)=c$ for _every_ $A$ with $L(A)=c$, then $s(n)=o(log n)$. Conversely this size condition suffices. When $L(S)=0$ we also have
+Can we replace zero in Corollary 3(iii) by a single positive limit?
+
+*Proposition 5.* Assume Fang's sampling estimates #bib(3), §§5–8, with the digits of Proposition~6. Fix $c>0$. Then $L(A∪S)=c$ for _every_ $A$ with $L(A)=c$ if and only if $s(n)=o(log n)$. For $L(S)=0$ we have
 $ max_(L(A)=c) limsup_(n→∞) frac(r_(A∪S)(n),log n) = c+2σ. $
 
-At zero the empty set was a useful first test. At a positive limit we need a starting set that makes very few pairs with the reflected blocks. An arbitrary witness to Fang's theorem need not come with this guarantee.
+We need a starting set of limit $c$ that makes very few pairs with the reflected blocks. Existence alone gives no such control. Appendix C adds tests to the choice of digits to obtain it.
 
-Appendix C imposes extra tests when choosing Fang's digits. They let us keep the old pairs contributing $c log n$ while the reflections supply the extra pairs. This argument uses the estimates in Fang's written proof, beyond the existence statement verified here.
+Fang's Lean proof follows his Appendix A. It does not cover the almost-sure sampling estimates we use from his main text #bib(3), pp. 20–21. Our Lean proof supplies the digits, but neither Lemma 7 nor Proposition 5 has been formalized here.
 
-One starting set is not enough. Take $S=A$ with $L(A)=c>0$. Adjoining $S$ changes nothing, yet deleting $S$ leaves the empty set. Thus $S$ fails the size test.
+Testing just one set would not suffice. Take $S=A$ with $L(A)=c>0$. Adjoining $S$ changes nothing, yet deleting it leaves the empty set.
 
 #pagebreak(weak: true)
 = Existence, in brief
 
 For $c>0$, why expect the logarithm at all? Replace the indicator of a set by the weight
 $ w(x)=sqrt((c log(x+2))/(π x)) quad (x≥1), quad w(0)=0. $
-Write $(w∗w)(n)=sum_(x=0)^n w(x)w(n-x)$. Away from the ends both logarithms are close to $log n$. After division by $c log n$ the sum approaches
+In the sum $(w∗w)(n)=sum_(x=0)^n w(x)w(n-x)$, both logarithms are close to $log n$ away from the ends. After division by $c log n$ the sum approaches
 $ 1/π integral_0^1 (dif t)/sqrt(t(1-t)) = 1. $
 Appendix B controls the two ends. The hard part is to find _one set_ whose counts follow this model for every sufficiently large sum.
 
@@ -230,12 +243,17 @@ In radix $b$, a pair of digits $x,y$ gives a target $v$ and a carry $e$ by $x+y=
 - Given $v$, the labels and either incoming carry $h$, the outgoing carry in $x+y+h=v+e b$ is unique whenever a pair exists.
 - All tests satisfy the two bounds in Appendix A.1, which control sums with earlier stages.
 
-*From digits to a set.* In each successive interval of integers, Fang #bib(3), §§5–8, groups eligible numbers by their unrestricted bits and the labels of their restricted digits, then tosses one coin per group. The tables limit the number of different counts to control, and the tests bound the effect of distant intervals. In Lean, each finite stretch admits a successful choice; compactness gives one infinite set because every individual requirement reads only finitely many bits.
+*From digits to a set.* A digit is a block of consecutive bits. At each stage some blocks must form digits from their respective sets $D$. The remaining bits are free. Fang #bib(3), §§5–8, groups eligible integers by their free bits and the labels of their restricted digits, then tosses one coin per group. The tables limit the number of different counts to control. The tests bound the effect of distant stages.
+
+In Lean, each finite stretch admits a successful choice. Compactness gives one infinite set because each requirement reads only finitely many bits.
 
 #colbreak()
 = Formal verification and trust
 
-Comparator matches the statements in `Challenge.lean` to the proofs in `Solution.lean`. The namespace is `Erdos66.Submission`. The counts are ordered, and division by zero at $n=0,1$ has no effect on a limit.
+#block[
+  #set par(justify: false)
+  Comparator checks that each proof in `Solution.lean` has the type stated in `Challenge.lean`. All eleven names below belong to `Erdos66.Submission`. The counts are ordered. Lean assigns the ratio zero at $n=0,1$, which does not affect the limit.
+]
 
 #block(above: 9pt, below: 10pt, breakable: false)[
   #set text(size: 10pt)
@@ -262,7 +280,7 @@ Comparator matches the statements in `Challenge.lean` to the proofs in `Solution
 
 The upper limits take values in the extended nonnegative reals. The comparison allows `propext`, `Classical.choice` and `Quot.sound`. Proposition 6 is an internal step in `attainable`. Proposition 5 and Appendix C are outside the comparison.
 
-*Scope of the checks.* All eleven statements passed #link(preflight)[Palomar preflight 52019109406] at #link(repo + "/commit/" + checked)[commit `abf40cd`]. Lean and NanoDa accepted the solution. The hosted con-ron check accepted 82,300 declarations. The #link(repo + "/actions/runs/52012434523")[earlier run] at #link(repo + "/commit/4b201e578165465dcc74835b4690caf5b6d42b57")[`4b201e5`] covered eight statements. Appendix B gives the local commands.
+*Scope of the checks.* The Lean sources are unchanged from #link(repo + "/commit/" + checked)[commit `e1a5385`]. All eleven statements passed #link(preflight)[Palomar preflight 52021112185] there. Lean and NanoDa accepted the solution. The hosted con-ron check accepted 82,300 declarations. Appendix B gives the local commands.
 
 The kernels check the formal proofs against their statements. They do not check the prose, the citations or a claim of novelty. A reader can check Theorem 1 and Corollary 3 without taking any of the digit or sampling estimates on trust.
 
@@ -272,36 +290,41 @@ The kernels check the formal proofs against their statements. They do not check 
 = AI use and review
 
 #columns(2, gutter: 19pt)[
-  AI agents developed the mathematical arguments, wrote Lean proofs, searched the literature and drafted the text and figures. Feedback on the earlier manuscript suggested counting both orders along a sequence attaining $σ$ and moving the code bits to $3b_k$.
+  #set par(justify: false)
+  *Development.* AI agents developed the arguments, wrote Lean proofs, searched the literature and drafted the text and figures. In Antigravity, Gemini Helium explored approaches. Gemini 4 Neon coordinated the work, ran experiments and wrote proofs. Gemini 4 Carbon and Claude Opus 5.5 reviewed the arguments.
 
-  In Antigravity, Gemini Helium explored possible approaches. Gemini 4 Neon coordinated the work, ran experiments and wrote Lean proofs. Gemini 4 Carbon and Claude Opus 5.5 reviewed the arguments.
+  In Oh My Pi, Claude Opus 5.5 and 5.6 worked on the schedule. GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra and Claude Opus 5.5 integrated the proofs and ran checks. The #link(repo)[repository] records token usage separately.
   #colbreak()
-  In Oh My Pi, Claude Opus 5.5 and Claude Opus 5.6 worked on the schedule for the construction. GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra and Claude Opus 5.5 integrated the proofs and ran verification checks. The #link(repo)[repository] lists token usage separately.
+  *Review.* Claude Opus 5.6, the AI reviewer identified in the supplied feedback, suggested counting both orders along a sequence attaining $σ$ and placing the code bits at $3b_k$. Its review of v1.3.0 was not independent of those suggestions. GPT-6.3 Astra read pages 1–3 of v1.3.0, revised the paper and checked the typeset revision. GPT-6.2 Sol and Claude Opus 5.5 checked sources.
 
-  #lead directed the project and reviewed the earlier manuscript internally. We claim neither a full human check of the arguments and citations nor independent human peer review.
+  #lead directed the project and reviewed an earlier draft. No human review of Theorem 1 in its present form, Proposition 5 or Appendix C is documented. We claim no independent human peer review.
 ]
 
 #heading(numbering: none)[References]
 #columns(2, gutter: 19pt)[
-  #set text(size: 10.8pt)
-  #set par(justify: false, leading: 0.65em)
-  #set enum(numbering: "[1]", spacing: 15pt)
-  + P. Erdős. #link("https://users.renyi.hu/~p_erdos/1956-17.pdf#page=5")[Problems and results in additive number theory]. _Colloque sur la théorie des nombres_, Bruxelles, 1955 (1956), 127–137, p. 131, (6)–(7).
+  #set text(size: 10.5pt)
+  #set par(justify: false, leading: 0.56em)
+  #set enum(numbering: "[1]", spacing: 10pt)
+  + P. Erdős. #link("https://users.renyi.hu/~p_erdos/1956-17.pdf#page=5")[Problems and results in additive number theory]. _Colloque sur la théorie des nombres_, Bruxelles, 1955 (1956), 127–137, pp. 130–131, (6)–(7).
   + P. Erdős. #link("https://users.renyi.hu/~p_erdos/1980-03.pdf#page=10")[A survey of problems in combinatorial number theory]. _Ann. Discrete Math._ *6* (1980), 89–115, p. 98, (4).
   + C. Fang (MathLab). #link(fang)[Prescribed logarithmic limits for additive representations in Erdős problem 66]. 2026, Theorem 1, Proposition 4, §§4–8 and Appendix A. #link("https://doi.org/10.5281/zenodo.25121854")[doi:10.5281/zenodo.25121854]. #link("https://palomar-registry.org/entry?id=PALOMAR-2026-12-14-000045&version=1")[Palomar 000045, v1].
   + C. Fang. #link("https://hexagonmath.org/pdf/2612.01081v1#page=22")[Prescribed logarithmic counts for sums of two integers]. Hexagon 2612.01081v1 (2026), Corollary 8.5, p. 22.
   + Epoch AI. #link("https://github.com/epoch-research/LeanOpenProblems-results/blob/75414cedbdb671746455ce7c523c62e7677451d3/runs/erdos-gpt-6-astra-1000usd-t4aijzkukl7718bm/Erdos66.erdos_66/Submission/UnrestrictedRepairIncidenceExplore.lean#L23")[Incidence identity for unrestricted repair]. _LeanOpenProblems-results_, 75414ced, 2026.
   + P. Erdős and P. Tetali. #link("https://tetali.math.gatech.edu/PUBLIS/et.pdf#page=2")[Representations of integers as the sum of $k$ terms]. _Random Struct. Algorithms_ *1* (1990), 245–261, Theorem 1. #link("https://doi.org/10.1002/rsa.3240010302")[doi:10.1002/rsa.3240010302].
   + P. Erdős and A. Sárközy. #link("https://users.renyi.hu/~p_erdos/1985-24.pdf#page=2")[Problems and results on additive properties of general sequences. I]. _Pacific J. Math._ *118* (1985), 347–357, p. 348, (7)–(13). #link("https://doi.org/10.2140/pjm.1985.118.347")[doi:10.2140/pjm.1985.118.347].
-  #colbreak()
-  #set enum(start: 8)
   + G. Horváth. #link("https://real.mtak.hu/65700/")[An improvement of a theorem of Erdős and Sárközy]. _Pollack Periodica_ *2*, suppl. 1 (2007), 155–161. #link("https://doi.org/10.1556/Pollack.2.2007.S.14")[doi:10.1556/Pollack.2.2007.S.14].
   + C. Táfula. #link("https://arxiv.org/pdf/2405.01530v3#page=4")[Representation functions with prescribed rates of growth]. _Random Struct. Algorithms_ *69* (2026), e70088. #link("https://doi.org/10.1002/rsa.70088")[doi:10.1002/rsa.70088]. See arXiv:2405.01530v3, (1.1) and Conjecture 1.6.
+  #colbreak()
+  #set enum(start: 10)
   + A. Astronage. #link("https://hexagonmath.org/2612.00888v1")[A thin asymptotic basis with sublogarithmic representation function]. Hexagon 2612.00888v1 (2026), Theorem L.
-  + JenW1N. #link("https://conjectures.io/results/dd63ba31-a22e-425a-a036-5f8318fd39ee")[Erdős problem 66]. Conjectures.io, Lean verification record, 11 December 2026 UTC, as reported in #bib(3), p. 1 and reference 7.
+  + JenW1N. #link("https://conjectures.io/results/dd63ba31-a22e-425a-a036-5f8318fd39ee")[Erdős problem 66]. Conjectures.io, 11 December 2026 UTC. See #link("https://github.com/conjectures-io/conjectures-tasks/blob/f5dab9b843c460bf946e0ec7b0e6ad2f2f739eb8/versions/fc-v2-erdos66-erdos-66-ece5b4c68f03624e4828ac43-formalized/source-metadata.json")[archived statement], #link("https://zenodo.org/records/25121854/files/README.md")[Fang's archived citation] and #link("https://github.com/plasma-ai/erdos/blob/14395a4a7365b2a9884b34bd8436f879cf6b9974/wiki/problems/additive_bases/E0066/claims/2026_12_11_jenw1n.md")[Plasma AI's account of the verification]. We have no copy of the verifier report.
   + Epoch AI. _LeanOpenProblems-results_, Erdős 66, 2026. #link("https://github.com/epoch-research/LeanOpenProblems-results/blob/bc034f995df7176a1a44199f665f936b18ea0d17/runs/bloom68-gpt62astra-swarm32/b68p-sw32-e66-b26qqi7ycqx1rjck/Erdos66.erdos_66/Submission/prover-9/Spec.lean")[GPT-6.2 Astra swarm, prover 9] and #link("https://github.com/epoch-research/LeanOpenProblems-results/blob/c8a4bc90c56fd3f2ba82e3d8ad41a67313ae0029/runs/erdos-gpt-6.3-astra_max-01a269b4-94cd-723a-b0c3-a95c32da48f7/Erdos66.erdos_66/Submission/Spec.lean")[GPT-6.3 Astra], `Spec.lean`.
   + J. Cilleruelo, I. Z. Ruzsa and C. Vinuesa. #link("https://arxiv.org/abs/0909.5024")[Generalized Sidon sets]. _Adv. Math._ *225* (2010), 2786–2807.
   + R. Shi and Y. Dong. #link("https://arxiv.org/abs/2607.20752")[An improved upper bound for colorings without symmetrically colored $k$-term arithmetic progressions]. arXiv:2607.20752 (2026), §§3–4.
+  + P. Erdős and M. B. Nathanson. #link("https://users.renyi.hu/~p_erdos/1975-29.pdf#page=3")[Oscillations of bases for the natural numbers]. _Proc. Amer. Math. Soc._ *53* (1975), 253–258, Theorem 2.
+  + P. Erdős and M. B. Nathanson. #link("https://matwbn.icm.edu.pl/ksiazki/aa/aa52/aa5246.pdf#page=4")[Additive bases with many representations]. _Acta Arith._ *52* (1989), 399–406, Theorem 4.
+  + P. Erdős and M. B. Nathanson. #link("https://users.renyi.hu/~p_erdos/1979-25.pdf#page=12")[Systems of distinct representatives and minimal bases in additive number theory]. _Lecture Notes in Math._ *751* (1979), 89–107, Theorem 2.
+  + D. Larsen and M. Larsen. #link("https://arxiv.org/pdf/2601.18507v1#page=1")[Robust additive bases without minimal subbases]. arXiv:2601.18507v1 (2026), Theorem 1.
 ]
 
 #pdf.attach("/erdos-66-lean.zip", read("/.lake/paper/erdos-66-lean.zip", encoding: none),
@@ -328,7 +351,7 @@ This is a guide to the proofs in the attachment. Each declaration links to its s
   The two bounds of Proposition 6, for every supplied test $E$, target $v$ and label $α$, are
   $ N_(b)(E,D;v) ≤ C_(δ)(log b)^3 (1+frac(|E|,sqrt(b))), $
   $ N_(b)(E,D_α;v) ≤ 20(log log b)^2+frac(20|E|,sqrt(b) H_b). $
-  The second bounds how many pairs can depend on one random choice. The table bound $b^δ$ in §4 is for incoming carry zero and includes both outgoing slices with their multiplicities.
+  The second bounds how many pairs can depend on one random choice. The table bound $b^δ$ in Proposition 6 is for incoming carry zero and includes both outgoing slices with their multiplicities.
 ], [
   #figure(
     plots.carries(),
@@ -340,7 +363,7 @@ This is a guide to the proofs in the attachment. Each declaration links to its s
 
 == A.2. What changes in the finite construction?
 
-Both constructions use sixteen planes, encode parabola indices as digits, color by layered norms and translate using earlier coordinates #bib(3, 10, 13, 14). Fang orders the places as sixteen class indices, a single buffer, then 32 coordinate places. Our variant puts the coordinates first and gives _every_ place a filler. This lets one carry calculation serve all 48 places. The price is a weaker cell bound, $2^96$ instead of $2^16$.
+Both constructions use sixteen planes, store parabola indices as digits and translate using earlier coordinates #bib(3, 10, 13, 14). Fang puts sixteen class indices first, then a buffer and 32 coordinates. We put the coordinates first and give _every_ place a filler. One carry calculation serves all 48 places. The price is a weaker cell bound, $2^96$ instead of $2^16$.
 
 #figure(
   plots.layouts(),
@@ -350,7 +373,7 @@ Both constructions use sixteen planes, encode parabola indices as digits, color 
 
 *Plane sums.* On plane $i$ over the field of prime order $p$, the $m_i$ classes $F_(i,a)$ are punctured parabolas with extra points on the vertical axis. For every point sum $z∈𝔽_p^2$ and class sum $g$ modulo $m_i$, the quantity
 $ sum_(a+a'≡g mod m_i) |{(u,u')∈F_(i,a)×F_(i,a') : u+u'=z}| $
-differs from $m_i$ by at most $8sqrt(m_i log m_i)+6$. A single ordered class pair contributes at most six. The coloring limits how often two solutions can share the first class and color.
+differs from $m_i$ by at most $8sqrt(m_i log m_i)+6$. A single ordered class pair contributes at most six. When the parabola equations have two ordinary solutions, their normalized first coordinates are symmetric about a common center. Coloring by layered norms limits how often these two coordinates receive the same color. It need not separate every pair.
 #pointers(decl("Planes/Classes", 15, "patchedClass"), decl("Planes/Collisions", 303, "singlePlane_collision_bound"), decl("Planes/Collisions", 616, "multiPlane_ap_color_realization"))
 
 *Places and carries.* A place of base $a$ stores $r+a j$ with $0≤r<a$ and $0≤j<f$. The period is #box[$Π=(p f)^32 product_(i=1)^16 (m_i f)$]. The filler transition counts sum to between $f-1$ and $f+1$. With the first label fixed there are at most $2^49$ carry patterns and six continuations per plane, giving #box[$2^49·6^16≤2^96$]. This bounds a whole row for one first label. Fang's $2^16$ bounds a cell with both labels fixed.
@@ -453,7 +476,7 @@ Lean uses the coefficient recurrence directly. The large terms at the two ends e
     #text(size: 9pt)[`export PATH="$(lean --print-prefix)/bin:$PATH"`\
       `lake comparator --config comparator.json`]
   ]
-  The hosted #link(repo + "/blob/" + checked + "/.github/workflows/palomar.yml")[workflow] also runs con-ron: #link(preflight)[run 52019109406] at #link(repo + "/commit/" + checked)[`abf40cd`]. The eleven `sorry` terms belong to `Challenge.lean` alone.
+  The hosted #link(repo + "/blob/" + checked + "/.github/workflows/palomar.yml")[workflow] also runs con-ron: #link(preflight)[run 52021112185] at #link(repo + "/commit/" + checked)[`e1a5385`]. The eleven `sorry` terms belong to `Challenge.lean` alone.
 ]
 #v(6pt)
 #text(size: 9pt, fill: gray)[Supplement SHA-256 #h(4pt) #raw(sys.inputs.at("source-digest"))]
@@ -461,62 +484,68 @@ Lean uses the coefficient recurrence directly. The large terms at the two ends e
 #set page(header: running([Appendix · Testing one positive limit]))
 = Appendix C. Testing a fixed positive limit
 
-*Scope.* This is a written proof of Proposition 5, not a result of the kernel checks. It uses Fang's Proposition 4 and the sampling estimates of #bib(3), §§5–8. Merely knowing that a set with limit $c$ exists would not control how often it pairs with a prescribed set.
+*Scope.* We use Proposition 6 for the digits. We assume the almost-sure estimates (15) and (21) of Fang #bib(3), §§5–8, for his main-text schedule with these digits. They control pairs from nearby and distant stages, respectively. Neither the application of those estimates nor the argument below is part of the kernel checks.
 
 == C.1. The mixed count we need
 
-For $A_1,A_2⊆ℕ$ write $r_(A_1,A_2)(n)$ for the number of pairs in $A_1×A_2$ with sum $n$, in this order only. We apply the lemma with $T=V$ or $T=V∪R$, where $V⊆S$ is chosen below and $R$ is the reflected set of §2.
+Write $r_(C,W)(n)$ for the number of pairs in $C×W$ with sum $n$, in this order only. We will take $W=V$ or $W=V∪R$, with $V⊆S$ and $R$ the reflected set of §2.
 
-*Lemma 7.* Fix $c>0$ and a set $T$ with
-$ |T∩[0,x]| = O(log(x+3) log log(x+3)). $ <growth>
-There is a set $C$ disjoint from $T$ such that $L(C)=c$ and $r_(C,T)(n)=o(log n)$.
+*Lemma 7.* Fix $c>0$ and a set $W$ with
+$ |W∩[0,x]| = O(log(x+3) log log(x+3)). $ <growth>
+There is a set $C$ disjoint from $W$ such that $L(C)=c$ and $r_(C,W)(n)=o(log n)$.
 
-*Deduction of Proposition 5.* Suppose $σ>0$. We first choose $V⊆S$ satisfying the growth bound of Lemma 7 but with the same normalized prefix upper limit $σ$. For finite $σ$ take $V=S$. For $σ=∞$ scan $S$ in increasing order and keep $x$ if the number already kept is less than $floor(log(x+3)log log(x+3))$. This increasing cap gives the growth bound. At each skipped $x$ the count has reached the cap, so infinitely many skips give infinite upper limit. Finitely many skips do not change it.
+*Deduction of Proposition 5.* Suppose $σ>0$. Choose $V⊆S$ with the growth bound in Lemma~7 and the same normalized prefix upper limit $σ$. For finite $σ$ take $V=S$. For $σ=∞$ scan $S$ in order and keep $x$ if the number kept so far is below $floor(log(x+3)log log(x+3))$. This increasing cap gives the bound. Infinitely many skips give infinite upper limit since the count meets the cap at each skip. Finitely many skips do not change $σ$.
 
-If $r_(V)(n) \/ log n$ does not tend to zero, apply Lemma 7 with $T=V$. Disjointness gives
+If $r_(V)(n) \/ log n$ does not tend to zero, apply Lemma 7 with $W=V$. Disjointness gives
 $ r_(C∪S)(n) ≥ r_(C)(n) + r_(V)(n). $
 The upper limit after division by $log n$ is strictly larger than $c$. This already disproves preservation at level $c$.
 
-Otherwise $L(V)=0$. Apply Theorem 1(b) to $V$, using the reflected set $R$ of §2. For $q_k≤n<q_(k+1)$ with $k≥1$, earlier blocks contain at most $2q_(k-1)+1$ points and the current block contains $|V∩[0,q_k]|$. Later blocks lie above $n$. Thus $T=V∪R$ still satisfies the growth bound, since the spacing in §2 gives
-$ |T∩[0,n]| ≤ 2 |V∩[0,n]| + (log n) \/ (2k). $
-Apply Lemma 7 to this $T$ and set $A=C∪R$. Now
+Otherwise $L(V)=0$. Apply Theorem 1(b) to $V$, using the reflected set $R$ of §2. For $q_k≤n<q_(k+1)$ with $k≥1$, earlier blocks contain at most $2q_(k-1)+1$ points and the current block contains $|V∩[0,q_k]|$. Later blocks lie above $n$. Thus $W=V∪R$ still satisfies the growth bound, since the spacing in §2 gives
+$ |W∩[0,n]| ≤ 2 |V∩[0,n]| + (log n) \/ (2k). $
+Apply Lemma 7 to this $W$ and set $A=C∪R$. Now
 $ 0 ≤ r_(A)(n)-r_(C)(n) = 2r_(C,R)(n)+r_(R)(n) = o(log n), $
 so $L(A)=c$. On adjoining $S$, disjointness gives $r_(A∪S)≥r_(C)+r_(V∪R)$. Hence the normalized upper limit is at least $c+2σ$, and Theorem 1(a) gives equality. When $L(S)=0$ this second case always applies, since $V⊆S$. When $σ=0$, Corollary 3 gives preservation and Fang's theorem supplies a starting set. This proves both assertions assuming Lemma 7.#square
 
 == C.2. Extra tests in Fang's construction
 
-We use the schedule in the main text of #bib(3), not its formalization appendix. In epoch $k$ put $U=2^k$. Fang divides $[2^U,2^(2U))$ into $d$ stages, with $d=O(log log U)$. Each stage uses at most $4d$ restricted digits, each of radix $b$ with $Y=log b$ comparable to $U\/d$. A key fixes all free bits, including the top bits, and a label at every restriction. The choices for distinct keys are independent and each probability is at most $exp(-κ U\/d)$ for a fixed $κ>0$ by #bib(3), §5.3, (14).
+Here $d$ counts stages in Fang's main text, not the grid parameter of A.4. In epoch $k$ put $U=2^k$. The $d$ stages partition $[2^U,2^(2U))$, with $d→∞$ and $d=O(log log U)$. Each stage uses at most $4d$ restricted digits, each of radix $b$ with $Y=log b$ comparable to $U\/d$. A key fixes all free bits, including the top bits, and a label at every restriction. Distinct keys use independent coins with probabilities at most $exp(-κ U\/d)$ for some fixed $κ>0$ by #bib(3), §5.3, (14).
 
-When a new restriction first appears in the stage starting at $X_j$, Fang's §5.2 uses at most $2 log_2 X_j+1=O(U)$ tests. We add $O(Y^4)$ tests. Since $U=O(d Y)$, the total is less than $Y^5$ for large radices. Start the schedule sufficiently late. All tests are fixed before sampling. The resulting digits satisfy every original condition, so §§6–8 of #bib(3) still give $L(C)=c$ almost surely for the sampled set $C$.
+At the creation of a restriction in a stage starting at $X_j$, Fang's §5.2 uses at most $2 log_2 X_j+1=O(U)$ tests. We add $O(Y^4)$ tests from C.3. Since $U=O(d Y)$, the total is below $Y^5$ for large radices. Choose all restrictions before sampling, starting late enough to meet the thresholds of Proposition 6 as in #bib(3), §5.1.
+
+*Why the larger cell bound suffices.* Proposition 6 and A.1 give (3)–(6) of #bib(3) and the same carry and repeated-pair bounds. Only the cell bound changes, from $2^16$ to $2^96$. For two fixed keys and a fixed sum, a free digit determines its partner once the incoming carry is known. Each common restriction fixes the outgoing carry and allows at most $2^96$ pairs. Thus in Fang's §6.2 we may take $G=(2^96)^(4d)=2^(384d)$, with at most $2G$ after combining orders in one column.
+
+Write $u=log X_j$ and $δ_*=exp(-exp((d\/4)^3))$. Fang's (12) allows any fixed coefficient in the exponent: $G=u^(o(1))$ and $log(1\/δ_*) \/ G → ∞$. Thus the discarded weight $O(G u^(3\/5))$ is $o(u)$ and the tail bound for large weights in his §6.3 remains summable. His §7 uses no cell bound. With (15) and (21), his §8 gives $L(C)=c$ almost surely.
 
 #pagebreak()
 == C.3. How many candidates can share a coin?
 
-For each power of two $H≥1$ put $T_H=T∩[0,2^H]$, so $|T_H|=O(H log(2H))$. When choosing a restriction, use all such $H≤2^(3Y^2)$. Project the elements of $T_H$ onto that digit's bit positions, padding with zeros. Let $w_z$ be the number projecting to $z$. Supply as tests the heavy set and all nonempty light groups
-$ E_*={z:w_z>H\/Y^3}, quad E_ℓ={z:2^ℓ≤w_z<2^(ℓ+1), w_z≤H\/Y^3} quad (ℓ≥0). $
-There are $O(Y^2)$ choices of $H$ and $O(Y^2)$ groups per choice. This proves the claimed budget. The tests depend only on $T$, the bit positions and the radix. Whenever this restriction is in use, $Y^2≥U$ for large epochs, so the tests cover every $H≤2^(3U)$ needed below.
+We show that each key has at most $P\/sqrt(U)$ candidates for all large epochs and dyadic $U≤P≤2^(3U)$. Put $W_P=W∩[0,2^P]$. A candidate for a fixed sum $n$ is an eligible $x$ in the key with $n-x∈W_P$.
 
-Fix a stage, a key, a target $n$ and $U≤H≤2^(3U)$. A candidate is an eligible $x$ in this key with $t=n-x∈T_H$. At each restricted digit the label of $x$ is fixed. For any supplied set $E$ of possible digits of $t$, Fang's bound (6) gives at most
+For each new restriction, use every power of two $1≤P≤2^(3Y^2)$. Project $W_P$ onto the digit's bits, padding with zeros. Let $ν_z$ count the elements projecting to $z$. Supply the heavy set and all nonempty light groups
+$ E_*={z:ν_z>P\/Y^3}, quad E_ℓ={z:2^ℓ≤ν_z<2^(ℓ+1), ν_z≤P\/Y^3} quad (ℓ≥0). $
+There are $O(Y^2)$ choices of $P$. Since $|W_P|=O(P log(2P))$, each needs $O(Y^2)$ groups. This proves the claimed budget. The tests use only $W$, the bit positions and the radix. While the restriction is in use, $Y^2≥U$ for large epochs, so the tests cover every required $P$.
+
+Fix a stage, key, sum $n$ and scale $P$ in the stated range. At each restriction the key fixes the label of $x$. For any supplied set $E$ of possible digits of $n-x$, the second bound of A.1 leaves at most
 $ O((log Y)^2+|E|\/sqrt(b)) $
-possible digit pairs for this sum. Indeed the target digit is fixed, and the two possible incoming carries cost only a factor of two. We dropped a saving in (6).
+possible digit pairs. We allow both incoming carries and drop the factor $H_b$ in the denominator.
 
-*All digits heavy.* We have $|T_H|=O(H Y^2)$, hence $|E_*|=O(Y^5)$. Applying the last estimate to $E_*$ leaves $O((log Y)^2)$ possible digits of $x$ at each restriction. Its free bits are fixed. Thus the number of candidates heavy at every restriction is at most $exp(O((log log U)^2))=U^(o(1))=o(H\/sqrt(U))$.
+*All digits heavy.* We have $|W_P|=O(P Y^2)$, hence $|E_*|=O(Y^5)$. The last estimate leaves $O((log Y)^2)$ possible digits of $x$ per restriction. The key fixes its free bits. Thus at most $exp(O((log log U)^2))=U^(o(1))=o(P\/sqrt(U))$ candidates are heavy at every restriction.
 
-*At least one digit light.* At one restriction multiply the estimate for $E_ℓ$ by $2^(ℓ+1)$, since each projected digit stands for at most that many $t$ and each $t$ fixes $x$. Sum over $ℓ$. The geometric sum and $sum_ℓ 2^ℓ |E_ℓ|≤|T_H|$ give
-$ O(frac(H(log Y)^2,Y^3)+frac(H Y^2,sqrt(b))). $
-Summing over at most $4d$ restrictions still gives $o(H\/sqrt(U))$, since $Y$ is comparable to $U\/d$. Thus every key has at most $H\/sqrt(U)$ candidates, uniformly for large epochs.
+*At least one digit light.* At one restriction multiply the estimate for $E_ℓ$ by $2^(ℓ+1)$, since each projected digit stands for at most that many partners and each partner fixes $x$. Sum over $ℓ$. The geometric sum and $sum_ℓ 2^ℓ |E_ℓ|≤|W_P|$ give
+$ O(frac(P(log Y)^2,Y^3)+frac(P Y^2,sqrt(b))). $
+Summing over at most $4d$ restrictions still gives $o(P\/sqrt(U))$, since $Y$ is comparable to $U\/d$. This proves the bound uniformly in the key, sum and scale.
 
 == C.4. Sampling and summing the errors
 
-Let $Z$ count the selected candidates at this stage for fixed $H,n$, now over all keys. Write $Z sqrt(U) \/ H=sum_i a_i ξ_i$ with independent Bernoulli variables $ξ_i$, where $a_i$ is the number of candidates in key $i$ times $sqrt(U)\/H$. The bound just proved gives $0≤a_i≤1$. Each $t$ fixes $x$, so $sum_i a_i≤|T_H|sqrt(U)\/H=O(U^(3\/2))$. For $λ=κ U\/(2d)$ convexity gives $exp(λ a_i)-1≤a_(i)(exp(λ)-1)$. Independence and $log(1+x)≤x$ for $x≥0$ yield
-$ log 𝔼 exp(λ Z sqrt(U)\/H) ≤ (exp(λ)-1) exp(-κ U\/d) sum_i a_i = o(1). $
-Markov's inequality gives $"Pr"(Z>H U^(-1\/4)) ≤ exp(-Ω(U^(5\/4)\/d))$. At most $2^(2U)|T_H|=exp(O(U))$ targets can occur: each is a sum of a stage position and a point of $T_H$. The probabilities are summable over these targets, the $O(U)$ choices of $H$, the $d$ stages and the epochs. If $H>2^(3U)$, a whole stage has at most $2^(2U)<H U^(-1\/4)$ positions.
+Let $Z$ count the selected candidates at this stage for fixed $P,n$, over all keys. Write $Z sqrt(U) \/ P=sum_i a_i ξ_i$ with independent Bernoulli variables $ξ_i$, where $a_i$ is the number of candidates in key $i$ times $sqrt(U)\/P$. Thus $0≤a_i≤1$. Each partner fixes $x$, so $sum_i a_i≤|W_P|sqrt(U)\/P=O(U^(3\/2))$. For $λ=κ U\/(2d)$ convexity gives $exp(λ a_i)-1≤a_(i)(exp(λ)-1)$. Independence and $log(1+x)≤x$ for $x≥0$ yield
+$ log 𝔼 exp(λ Z sqrt(U)\/P) ≤ (exp(λ)-1) exp(-κ U\/d) sum_i a_i = o(1). $
+Markov's inequality gives $"Pr"(Z>P U^(-1\/4)) ≤ exp(-Ω(U^(5\/4)\/d))$. At most $2^(2U)|W_P|=exp(O(U))$ targets can occur: each is a sum of a stage position and a point of $W_P$. Since $U^(1\/4)\/d→∞$, the probabilities are summable over these targets, the $O(U)$ choices of $P$, the $d$ stages and the epochs. If $P>2^(3U)$, a whole stage has at most $2^(2U)<P U^(-1\/4)$ positions.
 
-By Borel–Cantelli the bound holds simultaneously in all sufficiently late epochs, almost surely. For each large $n$ take the least power of two $H≥log_2 n$. Then $H<2 log_2 n$ and every possible partner $t$ belongs to $T_H$. Only epochs with $U≤H$ contribute. Write $d_k$ for the number of stages in epoch $k$. For every sufficiently late starting epoch $K$,
-$ frac(r_(C,T)(n),H) ≤ frac(2^(2^K), H) + sum_(k≥K) d_k 2^(-k\/4). $
-The first term bounds the contribution from $x<2^(2^K)$, since each $x$ has only one possible partner. Let $n$ tend to infinity and then $K$ to infinity. The series converges, so $r_(C,T)(n)=o(log n)$.
+By Borel–Cantelli the bound holds simultaneously in all sufficiently late epochs, almost surely. For each large $n$ take the least power of two $P≥log_2 n$. Then $P<2 log_2 n$ and every possible partner belongs to $W_P$. Only epochs with $U≤P$ contribute. Write $d_k$ for the number of stages in epoch $k$. For every sufficiently late starting epoch $k_0$,
+$ frac(r_(C,W)(n),P) ≤ frac(2^(2^(k_0)), P) + sum_(k≥k_0) d_k 2^(-k\/4). $
+The first term counts at most one partner per $x<2^(2^(k_0))$. Let $n$ tend to infinity and then $k_0$ to infinity. The series converges, so $r_(C,W)(n)=o(log n)$.
 
-On the same probability-one event $L(C)=c$. Delete $C∩T$ from $C$: at most $2r_(C,T)(n)$ pairs are lost, and the mixed count cannot increase. This proves Lemma 7.#square
+On the same probability-one event $L(C)=c$. Delete $C∩W$ from $C$: at most $2r_(C,W)(n)$ pairs are lost, and the mixed count cannot increase. This proves Lemma 7.#square
 
 #context {
   let body = counter(page).at(<appendix>).first() - 1
