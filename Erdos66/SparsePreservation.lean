@@ -1,12 +1,14 @@
 module
 
+public import Erdos66.LogPeak
 public import Erdos66.SparseChanges
 
 /-! # The sharp threshold for preserving actual limits
 
 The full-set extremizer in `sumRep_sparse_change_iff` has an infinite normalized
 representation count. To test preservation of *finite* limits we instead use
-separated reflected copies of prefixes of the mask. Only the limit zero is needed.
+separated reflected copies of prefixes of the mask. If the mask has limit zero,
+these copies attain twice its normalized prefix limsup, even when it is infinite.
 -/
 
 @[expose] public section
@@ -14,6 +16,14 @@ separated reflected copies of prefixes of the mask. Only the limit zero is neede
 namespace Erdos66
 open Filter Finset Real
 open scoped Classical
+
+/-- Arbitrary changes on a mask cost at most twice its logarithmic prefix limsup. -/
+theorem sumRep_limsup_bound (S A B : Set ℕ) (h : ∀ x, x ∉ S → (x ∈ A ↔ x ∈ B)) :
+    logPeak (fun n => |(sumRep A n : ℝ) - (sumRep B n : ℝ)|) ≤
+      2 * logPeak (fun n => (prefixCount S n : ℝ)) := by
+  refine logPeak_le_double (e := fun _ => 0) (by simp) fun n => ?_
+  rw [add_zero]
+  exact (abs_sumRep_sub_le_sparse_change h n).trans (sub_le_self _ (Nat.cast_nonneg _))
 
 namespace Reflections
 
@@ -50,16 +60,49 @@ private theorem rep_block_le (S : Set ℕ) (q n : ℕ) :
     have hyq := (facts hy).2.1
     omega
 
+/-- Count both orders. The two sets of first coordinates can meet only at `q`. -/
 private theorem spike {S R : Set ℕ} {q : ℕ} (h : block S q ⊆ R) :
-    prefixCount S q ≤ sumRep (R ∪ S) (2*q) := by
+    2 * prefixCount S q ≤ sumRep (R ∪ S) (2*q) + 1 := by
   rw [prefixCount_eq_card_filter, rep_card]
-  apply card_le_card
-  intro x hx
-  obtain ⟨hr, hx⟩ := mem_filter.mp hx
-  have := mem_range.mp hr
-  simp only [starts, mem_filter, mem_range]
-  exact ⟨by omega, Or.inr hx,
-    Or.inl (h ⟨by omega, by omega, by rwa [show 2*q-(2*q-x) = x by omega]⟩)⟩
+  let P := (range (q+1)).filter (· ∈ S)
+  let mirror (x : ℕ) := 2*q-x
+  have small {x : ℕ} (hx : x ∈ P) : x ≤ q :=
+    Nat.le_of_lt_succ (mem_range.mp (mem_filter.mp hx).1)
+  have both {x : ℕ} (hx : x ∈ P) :
+      x ∈ starts (R ∪ S) (2*q) ∧ mirror x ∈ starts (R ∪ S) (2*q) := by
+    have hq := small hx
+    have hs : x ∈ S := (mem_filter.mp hx).2
+    have back : 2*q-(2*q-x) = x := by omega
+    have hr : 2*q-x ∈ R := h ⟨by omega, by omega, back.symm ▸ hs⟩
+    simp only [starts, mirror, mem_filter, mem_range, back]
+    exact ⟨⟨by omega, Or.inr hs, Or.inl hr⟩, ⟨by omega, Or.inl hr, Or.inr hs⟩⟩
+  have hsub : P ∪ P.image mirror ⊆ starts (R ∪ S) (2*q) := by
+    intro x hx
+    rcases mem_union.mp hx with hx | hx
+    · exact (both hx).1
+    · obtain ⟨y, hy, rfl⟩ := mem_image.mp hx
+      exact (both hy).2
+  have hdiag : (P ∩ P.image mirror).card ≤ 1 := by
+    refine card_le_one_iff_subset_singleton.mpr ⟨q, ?_⟩
+    intro x hx
+    obtain ⟨hx, him⟩ := mem_inter.mp hx
+    obtain ⟨y, hy, rfl⟩ := mem_image.mp him
+    have h₁ := small hx
+    have h₂ := small hy
+    rw [mem_singleton]
+    unfold mirror at h₁ ⊢
+    omega
+  have hinj : Set.InjOn mirror P := by
+    intro x hx y hy he
+    have h₁ := small hx
+    have h₂ := small hy
+    unfold mirror at he
+    omega
+  have hcount := card_union_add_card_inter P (P.image mirror)
+  rw [card_image_of_injOn hinj] at hcount
+  change 2 * P.card ≤ _
+  rw [two_mul, ← hcount]
+  exact Nat.add_le_add (card_le_card hsub) hdiag
 
 private theorem log_grows : Tendsto (fun n : ℕ => log (n : ℝ)) atTop atTop :=
   Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
@@ -124,41 +167,33 @@ private theorem gap_bound {S : Set ℕ} {u : ℕ → ℕ} (hu : StrictMono u) {k
   have hc : (prefixCount E n : ℝ) ≤ ((2*u k+1 : ℕ) : ℝ) := Nat.cast_le.mpr hcount
   linarith only [le_trans (le_abs_self _) hchange, hblock, hc, Nat.cast_nonneg (α := ℝ) (sumRep E n)]
 
-/-- If adding `S` always preserves the zero limit, even the prefix count of `S`
-must be sublogarithmic. A non-sparse mask would pair with a reflected copy at
-infinitely many targets, although the union of the copies has zero limit. -/
-theorem sparse_of_zero_union (S : Set ℕ)
-    (preserve : ∀ A : Set ℕ, Tendsto (fun n : ℕ => (sumRep A n : ℝ) / log n) atTop (nhds 0) →
-        Tendsto (fun n : ℕ => (sumRep (A ∪ S) n : ℝ) / log n) atTop (nhds 0)) :
-    Tendsto (fun n : ℕ => (prefixCount S n : ℝ) / log n) atTop (nhds 0) := by
-  have hz : Tendsto (fun n : ℕ => (sumRep S n : ℝ) / log n) atTop (nhds 0) := by
-    rw [← Set.empty_union S]
-    apply preserve
-    simp only [sumRep, sumConv, indicatorOne, Set.indicator_empty, zero_mul, sum_const_zero,
-      Nat.cast_zero, zero_div]
-    exact tendsto_const_nhds
-  by_contra hn
-  rw [Metric.tendsto_nhds] at hn
-  obtain ⟨ε, hε'⟩ := not_forall.mp hn
-  obtain ⟨hε, hfail⟩ := not_imp.mp hε'
-  have freq : ∃ᶠ q : ℕ in atTop, ¬ dist ((prefixCount S q : ℝ) / log q) 0 < ε := by
-    simpa only [Filter.Frequently, not_not] using hfail
+/-- Thin any sequence tending to infinity so that its reflected blocks have
+zero limit. The seed `u 0 = 4` need not belong to the sequence. -/
+private theorem reflected_subsequence {S : Set ℕ}
+    (hz : Tendsto (fun n : ℕ => (sumRep S n : ℝ) / log n) atTop (nhds 0))
+    {v : ℕ → ℕ} (hv : Tendsto v atTop atTop) :
+    ∃ (R : Set ℕ) (w : ℕ → ℕ),
+      Tendsto (fun n : ℕ => (sumRep R n : ℝ) / log n) atTop (nhds 0) ∧
+      Tendsto w atTop atTop ∧
+      ∀ k, 2 * prefixCount S (v (w k)) ≤ sumRep (R ∪ S) (2*v (w k)) + 1 := by
   let t (k : ℕ) : ℝ := 1 / ((k : ℝ) + 1)
   have ht (k : ℕ) : 0 < t k := by unfold t; positivity
-  have step (k m : ℕ) : ∃ q : ℕ, m < q ∧ 4 ≤ q ∧ ε * log q ≤ (prefixCount S q : ℝ) ∧
-      2 * ((2*m+1 : ℕ) : ℝ) ≤ t k * log q ∧
-      ∀ a ≤ 4*q, (sumRep S a : ℝ) ≤ t k * log q := by
-    obtain ⟨q, hbad, hq, h4, hlog, hu⟩ := (freq.and_eventually
+  have step (k m : ℕ) : ∃ i : ℕ, k ≤ i ∧ m < v i ∧ 4 ≤ v i ∧
+      2 * ((2*m+1 : ℕ) : ℝ) ≤ t k * log (v i) ∧
+      ∀ a ≤ 4*v i, (sumRep S a : ℝ) ≤ t k * log (v i) := by
+    obtain ⟨i, hi, hm, h4, hlog, hs⟩ := ((eventually_ge_atTop k).and (hv.eventually
       ((eventually_gt_atTop m).and ((eventually_ge_atTop 4).and
         ((log_grows.eventually_ge_atTop (2 * ((2*m+1 : ℕ) : ℝ) / t k)).and
-          (uniform_small hz (ht k)))))).exists
-    have hp : 0 < log (q : ℝ) := log_pos (by exact_mod_cast (show 1 < q by omega))
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) hp.le)] at hbad
-    exact ⟨q, hq, h4, (le_div_iff₀ hp).mp (le_of_not_gt hbad),
-      (div_le_iff₀' (ht k)).mp hlog, hu⟩
-  choose next hnext using step
-  let u : ℕ → ℕ := Nat.rec (motive := fun _ => ℕ) 4 next
-  have hu : StrictMono u := strictMono_nat_of_lt_succ fun k => (hnext k (u k)).1
+          (uniform_small hz (ht k))))))).exists
+    exact ⟨i, hi, hm, h4, (div_le_iff₀' (ht k)).mp hlog, hs⟩
+  choose pick hpick using step
+  let u : ℕ → ℕ := Nat.rec (motive := fun _ => ℕ) 4 (fun k m => v (pick k m))
+  let w (k : ℕ) := pick k (u k)
+  have hnext (k : ℕ) : k ≤ w k ∧ u k < u (k+1) ∧ 4 ≤ u (k+1) ∧
+      2 * ((2*u k+1 : ℕ) : ℝ) ≤ t k * log (u (k+1)) ∧
+      ∀ a ≤ 4*u (k+1), (sumRep S a : ℝ) ≤ t k * log (u (k+1)) :=
+    hpick k (u k)
+  have hu : StrictMono u := strictMono_nat_of_lt_succ fun k => (hnext k).2.1
   let R : Set ℕ := {x | ∃ j, x ∈ block S (u j)}
   have hR : Tendsto (fun n : ℕ => (sumRep R n : ℝ) / log n) atTop (nhds 0) := by
     have ht0 : Tendsto (fun k => 2 * t k) atTop (nhds 0) := by
@@ -175,8 +210,7 @@ theorem sparse_of_zero_union (S : Set ℕ)
     have hk : K ≤ k := by omega
     have hlo : u (k+1) ≤ n := le_of_not_gt (Nat.find_min hex (show k < Nat.find hex by omega))
     have hhi : n < u (k+2) := by rwa [show k+2 = Nat.find hex + 1 by omega]
-    obtain ⟨_, hq, _, hold, hnow⟩ := hnext k (u k)
-    change 4 ≤ u (k+1) at hq
+    obtain ⟨_, _, hq, hold, hnow⟩ := hnext k
     have hp : 0 < log (n : ℝ) := log_pos (by exact_mod_cast (show 1 < n by omega))
     rw [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) hp.le)]
     refine lt_of_le_of_lt ?_ (hK k hk)
@@ -188,17 +222,45 @@ theorem sparse_of_zero_union (S : Set ℕ)
         add_le_add (hnow _ (Nat.sub_le _ _)) hold
       _ = 2 * t k * log (u (k+1)) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hlog (by have := ht k; positivity)
-  obtain ⟨N,hN⟩ := eventually_atTop.mp ((preserve R hR).eventually (gt_mem_nhds (half_pos hε)))
-  let q := u (N+1)
-  have h4 : 4 ≤ q := (hnext N (u N)).2.1
-  have hq : N ≤ q := (Nat.le_succ N).trans (hu.id_le (N+1))
-  have hp : 0 < log ((2*q : ℕ) : ℝ) := log_pos (by exact_mod_cast (show 1 < 2*q by omega))
-  have hlo : ε * log q ≤ (prefixCount S q : ℝ) := (hnext N (u N)).2.2.1
-  have hspike : (prefixCount S q : ℝ) ≤ sumRep (R ∪ S) (2*q) :=
-    Nat.cast_le.mpr (spike (fun _ hx => ⟨N+1, hx⟩))
-  have hupper := (div_lt_iff₀ hp).mp (hN (2*q) (by omega))
-  have hlog := mul_le_mul_of_nonneg_left (log_box h4 (by omega : 0 < 2*q) (by omega)) hε.le
-  linarith only [hlo, hspike, hupper, hlog]
+  refine ⟨R, w, hR, tendsto_atTop_mono (fun k => (hnext k).1) tendsto_id, fun k => ?_⟩
+  exact spike (q := u (k+1)) (R := R) (S := S) (fun _ hx => ⟨k+1, hx⟩)
+
+/-- The factor two is attained starting from a set with finite limit zero.
+The use of `ENNReal` includes masks with unbounded normalized prefix counts. -/
+theorem limsup_attained (S : Set ℕ)
+    (hz : Tendsto (fun n : ℕ => (sumRep S n : ℝ) / log n) atTop (nhds 0)) :
+    ∃ R : Set ℕ, Tendsto (fun n : ℕ => (sumRep R n : ℝ) / log n) atTop (nhds 0) ∧
+      logPeak (fun n => (sumRep (R ∪ S) n : ℝ)) =
+        2 * logPeak (fun n => (prefixCount S n : ℝ)) := by
+  let f (n : ℕ) := ENNReal.ofReal ((prefixCount S n : ℝ) / log n)
+  obtain ⟨v, hpeak, hv⟩ := exists_seq_tendsto_limsup (f := atTop) (u := f)
+  obtain ⟨R, w, hR, hw, hspike⟩ := reflected_subsequence hz hv
+  refine ⟨R, hR, le_antisymm ?_ ?_⟩
+  · refine logPeak_le_double (e := fun n => (sumRep R n : ℝ)) hR fun n => ?_
+    have hb := abs_sumRep_sub_le_sparse_change (A := R ∪ S) (B := R) (S := S)
+      (fun x hx => by simp [hx]) n
+    linarith only [le_trans (le_abs_self _) hb, Nat.cast_nonneg (α := ℝ) (sumRep S n)]
+  · refine double_logPeak_le_of_spikes (v := v ∘ w) (hv.comp hw) (hpeak.comp hw) fun k => ?_
+    simp only [Function.comp_apply]
+    exact_mod_cast hspike k
+
+/-- Adjoining the mask to the empty set and then to an extremizer suffices. -/
+theorem sparse_of_zero_union (S : Set ℕ)
+    (preserve : ∀ A : Set ℕ, Tendsto (fun n : ℕ => (sumRep A n : ℝ) / log n) atTop (nhds 0) →
+        Tendsto (fun n : ℕ => (sumRep (A ∪ S) n : ℝ) / log n) atTop (nhds 0)) :
+    Tendsto (fun n : ℕ => (prefixCount S n : ℝ) / log n) atTop (nhds 0) := by
+  have hz : Tendsto (fun n : ℕ => (sumRep S n : ℝ) / log n) atTop (nhds 0) := by
+    rw [← Set.empty_union S]
+    apply preserve
+    simp only [sumRep, sumConv, indicatorOne, Set.indicator_empty, zero_mul, sum_const_zero,
+      Nat.cast_zero, zero_div]
+    exact tendsto_const_nhds
+  obtain ⟨R, hR, hpeak⟩ := limsup_attained S hz
+  have hzero := (logPeak_eq_zero_iff (f := fun n => (sumRep (R ∪ S) n : ℝ))
+    (fun _ => Nat.cast_nonneg _)).2 (preserve R hR)
+  rw [hpeak] at hzero
+  apply (logPeak_eq_zero_iff (f := fun n => (prefixCount S n : ℝ)) (fun _ => Nat.cast_nonneg _)).1
+  exact (mul_eq_zero.mp hzero).resolve_left (by norm_num)
 
 end Reflections
 

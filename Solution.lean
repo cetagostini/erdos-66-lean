@@ -37,6 +37,10 @@ def Sparse (S : Set ℕ) : Prop :=
 def AgreeOff (S A B : Set ℕ) : Prop :=
   ∀ x, x ∉ S → (x ∈ A ↔ x ∈ B)
 
+/-- For nonnegative `f`, the upper limit of `f n / log n`, allowing infinity. -/
+noncomputable def logPeak (f : ℕ → ℝ) : ENNReal :=
+  limsup (fun n : ℕ => ENNReal.ofReal (f n / Real.log n)) atTop
+
 private theorem repCount_eq_sumRep (A : Set ℕ) (n : ℕ) :
     repCount A n = Erdos66.sumRep A n := by
   rw [Erdos66.sumRep_eq_ncard_antidiagonal, repCount]
@@ -55,6 +59,21 @@ private theorem prefixCount_eq_legacy (S : Set ℕ) (n : ℕ) :
   change (x ≤ n ∧ x ∈ S) ↔ x ∈ (Finset.range (n + 1)).filter (· ∈ S)
   rw [Finset.mem_filter, Finset.mem_range]
   exact and_congr Nat.lt_succ_iff.symm Iff.rfl
+
+/-- The factor two counts both orders of each affected representation. -/
+theorem limsup_bound (S A B : Set ℕ) (h : AgreeOff S A B) :
+    logPeak (fun n => |(repCount A n : ℝ) - (repCount B n : ℝ)|) ≤
+      2 * logPeak (fun n => (prefixCount S n : ℝ)) := by
+  simpa only [logPeak, Erdos66.logPeak, repCount_eq_sumRep, prefixCount_eq_legacy] using
+    Erdos66.sumRep_limsup_bound S A B h
+
+/-- If the mask has limit zero, some starting set of limit zero attains this bound. -/
+theorem limsup_attained (S : Set ℕ) (hS : HasLimit S 0) :
+    ∃ R : Set ℕ, HasLimit R 0 ∧ logPeak (fun n => (repCount (R ∪ S) n : ℝ)) =
+      2 * logPeak (fun n => (prefixCount S n : ℝ)) := by
+  simp only [HasLimit, repCount_eq_sumRep] at hS
+  simpa only [HasLimit, logPeak, Erdos66.logPeak, repCount_eq_sumRep, prefixCount_eq_legacy] using
+    Erdos66.Reflections.limsup_attained S hS
 
 /-- A mask preserves every finite limit under arbitrary changes exactly when it is sparse. -/
 theorem stability (S : Set ℕ) :
@@ -113,5 +132,15 @@ theorem continuum {c : ℝ} (hc : 0 ≤ c) :
       ∀ k : ℕ, 2 ^ ((k + 1) ^ 3) ∈ F S ↔ k ∈ S := by
   simpa only [HasLimit, repCount_eq_sumRep, Erdos66.slot] using
     Erdos66.sumRep_limit_family hc
+
+/-- Even after fixing every word, the independent bits at three times the slot starts
+encode a continuum of distinct witnesses. -/
+theorem words_continuum {c : ℝ} (hc : 0 ≤ c) (P : ℕ → ℕ → Prop) :
+    ∃ F : Set ℕ ↪ Set ℕ, ∀ T : Set ℕ, 0 ∉ F T ∧ HasLimit (F T) c ∧
+      (∀ k i : ℕ, i ≤ k → (2 ^ ((k + 1) ^ 3) + i ∈ F T ↔ P k i)) ∧
+      ∀ k : ℕ, 3 * 2 ^ ((k + 1) ^ 3) ∈ F T ↔ k ∈ T := by
+  obtain ⟨D, h0, hD⟩ := (Erdos66.sumRep_limit_iff c).2 hc
+  simpa only [HasLimit, repCount_eq_sumRep, Erdos66.slot] using
+    Erdos66.sumRep_word_family_of_limit h0 hD P
 
 end Erdos66.Submission

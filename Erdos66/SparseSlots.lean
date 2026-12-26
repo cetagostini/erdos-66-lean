@@ -21,14 +21,24 @@ private theorem lt_slot (k : ℕ) : k < slot k := by
     _ ≤ (k + 1) ^ 3 := Nat.pow_le_pow_right (Nat.succ_pos k) (by decide)
   exact Nat.lt_two_pow_self.trans_le (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hk)
 
-private theorem slot_end_lt_next (k : ℕ) : slot k + k < slot (k + 1) := by
-  have he : (k + 1) ^ 3 < (k + 1 + 1) ^ 3 :=
-    Nat.pow_lt_pow_left (Nat.lt_succ_self (k + 1)) (by decide)
+private theorem slot_end_lt_triple (k : ℕ) : slot k + k < 3 * slot k := by
+  have h := lt_slot k
+  omega
+
+private theorem triple_slot_lt_next (k : ℕ) : 3 * slot k < slot (k + 1) := by
+  have he : (k + 1) ^ 3 + 2 ≤ (k + 1 + 1) ^ 3 := by
+    nlinarith [Nat.zero_le k, Nat.zero_le (k ^ 2)]
   calc
-    slot k + k < slot k + slot k := Nat.add_lt_add_left (lt_slot k) _
-    _ = (2 : ℕ) ^ ((k + 1) ^ 3 + 1) := by
-      simpa only [slot, Nat.mul_two] using (pow_succ (2 : ℕ) ((k + 1) ^ 3)).symm
-    _ ≤ slot (k + 1) := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (Nat.succ_le_of_lt he)
+    3 * slot k < 4 * slot k := by
+      have h := lt_slot k
+      omega
+    _ = (2 : ℕ) ^ ((k + 1) ^ 3 + 2) := by
+      rw [pow_add, slot]
+      exact Nat.mul_comm 4 _
+    _ ≤ slot (k + 1) := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) he
+
+private theorem slot_end_lt_next (k : ℕ) : slot k + k < slot (k + 1) :=
+  (slot_end_lt_triple k).trans (triple_slot_lt_next k)
 
 private theorem slot_strictMono : StrictMono slot :=
   strictMono_nat_of_lt_succ fun k => by
@@ -162,5 +172,87 @@ theorem exists_sumRep_tendsto_with_slots {A : Set ℕ} {c : ℝ} (P : ℕ → �
     subst l
     subst j
     exact hp
+
+private def slotCodeMask : Set ℕ := Set.range fun k : ℕ => 3 * slot k
+
+private theorem slot_add_not_mem_slotCodeMask {k i : ℕ} (hi : i ≤ k) :
+    slot k + i ∉ slotCodeMask := by
+  rintro ⟨l, hl⟩
+  change 3 * slot l = slot k + i at hl
+  rcases lt_or_ge l k with hlk | hkl
+  · have h := (triple_slot_lt_next l).trans_le
+      (slot_strictMono.monotone (Nat.succ_le_of_lt hlk))
+    omega
+  · have h := slot_strictMono.monotone hkl
+    have hg := slot_end_lt_triple k
+    omega
+
+private theorem prefixCount_slotCodeMask_le (n : ℕ) :
+    prefixCount slotCodeMask n ≤ prefixCount slotMask n := by
+  classical
+  have hdiv (k : ℕ) : 3 * slot k / 3 = slot k := Nat.mul_div_cancel_left _ (by decide)
+  simp only [prefixCount_eq_card_filter]
+  refine Finset.card_le_card_of_injOn (fun x : ℕ => x / 3) ?_ ?_
+  · intro x hx
+    obtain ⟨hxR, ⟨k, rfl⟩⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hx)
+    have hxn : 3 * slot k < n + 1 := Finset.mem_range.mp hxR
+    change 3 * slot k / 3 ∈ (Finset.range (n + 1)).filter (· ∈ slotMask)
+    rw [hdiv]
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), ⟨k, le_rfl, by omega⟩⟩
+  · intro x hx y hy hxy
+    obtain ⟨_, ⟨k, rfl⟩⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hx)
+    obtain ⟨_, ⟨l, rfl⟩⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hy)
+    change 3 * slot k / 3 = 3 * slot l / 3 at hxy
+    simp only [hdiv] at hxy
+    exact congrArg (3 * ·) hxy
+
+private theorem slotCodeMask_sparse :
+    Filter.Tendsto (fun n : ℕ => (prefixCount slotCodeMask n : ℝ) / Real.log n)
+      Filter.atTop (nhds 0) := by
+  refine squeeze_zero (fun n => div_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg n))
+    ?_ slotMask_sparse
+  intro n
+  exact div_le_div_of_nonneg_right (by exact_mod_cast prefixCount_slotCodeMask_le n)
+    (Real.log_natCast_nonneg n)
+
+/-- At any realized limit, all slot words may be fixed while the values at
+`3 * slot k` independently encode the indexing set. -/
+theorem sumRep_word_family_of_limit {c : ℝ} {D : Set ℕ} (h0 : 0 ∉ D)
+    (hD : Filter.Tendsto (fun n : ℕ => (sumRep D n : ℝ) / Real.log n)
+      Filter.atTop (nhds c)) (P : ℕ → ℕ → Prop) :
+    ∃ F : Set ℕ ↪ Set ℕ, ∀ T : Set ℕ, 0 ∉ F T ∧
+      Filter.Tendsto (fun n : ℕ => (sumRep (F T) n : ℝ) / Real.log n)
+        Filter.atTop (nhds c) ∧
+      (∀ k i : ℕ, i ≤ k → (slot k + i ∈ F T ↔ P k i)) ∧
+      ∀ k : ℕ, 3 * slot k ∈ F T ↔ k ∈ T := by
+  obtain ⟨B, hB, _, hzB, hP⟩ := exists_sumRep_tendsto_with_slots P hD
+  let f (T : Set ℕ) : Set ℕ := (B \ slotCodeMask) ∪ (fun k : ℕ => 3 * slot k) '' T
+  have hagree (T : Set ℕ) (x : ℕ) (hx : x ∉ slotCodeMask) : x ∈ B ↔ x ∈ f T := by
+    refine ⟨fun h => Or.inl ⟨h, hx⟩, ?_⟩
+    rintro (⟨h, _⟩ | ⟨k, _, rfl⟩)
+    · exact h
+    · exact (hx ⟨k, rfl⟩).elim
+  have hdecode (T : Set ℕ) (k : ℕ) : 3 * slot k ∈ f T ↔ k ∈ T := by
+    refine ⟨?_, fun hk => Or.inr ⟨k, hk, rfl⟩⟩
+    rintro (⟨_, hx⟩ | ⟨l, hl, h⟩)
+    · exact (hx ⟨k, rfl⟩).elim
+    · change 3 * slot l = 3 * slot k at h
+      have hlk : l = k := slot_strictMono.injective (by omega)
+      subst l
+      exact hl
+  have hinj : Function.Injective f := by
+    intro S T h
+    ext k
+    rw [← hdecode S k, h, hdecode T k]
+  refine ⟨⟨f, hinj⟩, fun T => ⟨?_, sumRep_tendsto_of_sparse_change (hagree T)
+    slotCodeMask_sparse hB, ?_, hdecode T⟩⟩
+  · have hzero : (0 : ℕ) ∉ slotCodeMask := by
+      rintro ⟨k, hk⟩
+      change 3 * slot k = 0 at hk
+      have h := lt_slot k
+      omega
+    exact mt (hzB.trans (hagree T 0 hzero)).mpr h0
+  · intro k i hi
+    exact (hagree T _ (slot_add_not_mem_slotCodeMask hi)).symm.trans (hP k i hi)
 
 end Erdos66
