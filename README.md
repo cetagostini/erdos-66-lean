@@ -40,10 +40,18 @@ Install [Lean via elan](https://lean-lang.org/install/). From the repository roo
 ```sh
 lake exe cache get
 lake build
+```
+
+The toolchain is Lean 4.37.1; [the manifest](lake-manifest.json) pins Mathlib and its dependencies. To build just the stability proof, use `lake build Erdos66.SparsePreservation`.
+
+For sandboxed comparison on Linux with Bubblewrap, put the toolchain's `nanoda_bin` on `PATH` first. Elan's proxies alone are not sufficient.
+
+```sh
+export PATH="$(lean --print-prefix)/bin:$PATH"
 lake comparator --config comparator.json
 ```
 
-The toolchain is Lean 4.37.1; [the manifest](lake-manifest.json) pins Mathlib and its dependencies. Use a Linux environment with Bubblewrap for sandboxed Comparator. Only the eight statement holes in `Challenge.lean` are intentional. The solution may use `propext`, `Classical.choice` and `Quot.sound` only. To build just the stability proof, use `lake build Erdos66.SparsePreservation`.
+Only the eight statement holes in `Challenge.lean` are intentional. The solution may use `propext`, `Classical.choice` and `Quot.sound` only.
 
 The maintainer can run [Palomar preflight](https://github.com/cetagostini/erdos-66-lean/actions/workflows/palomar.yml) on an exact revision. Inspect the mechanical report for that commit, including the external kernel results. This workflow does **not** register a submission. The [Palomar form](https://submit.palomar-registry.org/) uses the public repository URL, full commit SHA and default root paths.
 

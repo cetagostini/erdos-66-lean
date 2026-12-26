@@ -266,7 +266,12 @@ Carlos Trujillo directed this project. AI agents contributed to the mathematical
   #colbreak()
   *What is attached.* Extract `erdos-66-lean.zip` for the whole development, including the digit construction, licensed Fang sources, build manifest and paper. Readers without a PDF attachment viewer can use #link(repo)[github.com/cetagostini/erdos-66-lean].
 
-  *Reproduction.* With Lean 4.37.1, from the extracted directory run `lake exe cache get` and `lake build`. On Linux with Bubblewrap use `lake comparator --config comparator.json` for the eight comparisons. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+  *Reproduction.* With Lean 4.37.1, run `lake exe cache get` and `lake build` in the extracted directory. On Linux with Bubblewrap, make NanoDa visible and compare:
+  #block(above: 3pt, below: 3pt)[
+    #text(size: 9pt)[`export PATH="$(lean --print-prefix)/bin:$PATH"`\
+      `lake comparator --config comparator.json`]
+  ]
+  Allowed axioms: `propext`, `Classical.choice`, `Quot.sound`.
 ]
 #v(6pt)
 #text(size: 9pt, fill: gray)[Supplement SHA-256 #h(4pt) #raw(sys.inputs.at("source-digest"))]
