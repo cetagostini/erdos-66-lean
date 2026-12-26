@@ -57,7 +57,7 @@ Only the eight statement holes in `Challenge.lean` are intentional. The solution
 
 The maintainer can run [Palomar preflight](https://github.com/cetagostini/erdos-66-lean/actions/workflows/palomar.yml) on a specific commit. Check the external kernel results in the report for that commit. Registration is separate: the [Palomar form](https://submit.palomar-registry.org/) takes the public repository URL, full commit SHA and default root paths.
 
-To regenerate the PDF with Python 3 and Typst 0.15.1, run `python3 paper/build.py`. The listings come directly from the Lean files. The attached `erdos-66-lean.zip` contains the complete proof, pinned build inputs, licences and paper sources. If your viewer hides attachments, use `pdfdetach -saveall paper/erdos-66.pdf` or [browse the source](https://github.com/cetagostini/erdos-66-lean).
+To regenerate the PDF with Python 3 and Typst 0.15.1, run `python3 paper/build.py`. [The figures](paper/figures.typ) compute their counts from the examples. Appendix A illustrates reflection and decoding, with the decoder taken directly from `Erdos66.lean`. Appendix B gives the endpoint estimates for the convolution. The attached `erdos-66-lean.zip` contains the complete proof, pinned build inputs, licences and paper sources. If your viewer hides attachments, use `pdfdetach -saveall paper/erdos-66.pdf` or [browse the source](https://github.com/cetagostini/erdos-66-lean).
 
 ## Credit and scope
 
