@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos66.Submission.stability",
+    "Erdos66.Submission.zero_test",
+    "Erdos66.Submission.sharp_bound",
+    "Erdos66.Submission.attainable",
+    "Erdos66.Submission.erdos_66",
+    "Erdos66.Submission.prescribe",
+    "Erdos66.Submission.words",
+    "Erdos66.Submission.continuum"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
