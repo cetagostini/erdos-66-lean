@@ -1,0 +1,223 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: Erdos66
+  authors: [Carlos Trujillo]
+  responsible_maintainers: [Carlos Trujillo]
+  license: Apache-2.0
+  description: >-
+    Changes confined to a set S preserve every finite limit of the ordered
+    two-sum count divided by log n if and only if |S ∩ [0,n]| = o(log n).
+    It suffices to test whether union with S preserves the limit zero for
+    every set with limit zero. At each target n the exact change bound is
+    2|S ∩ [0,n]| − r_S(n), attained by comparing ℕ with ℕ minus S, where
+    r_S(n) counts ordered representations from S. The possible finite limits
+    are exactly the nonnegative reals, yielding a witness with limit 1 for
+    Erdős Problem 66. At every such limit one can prescribe membership on a
+    sublogarithmic mask, place arbitrary words in slots of increasing length,
+    and embed the subsets of ℕ into the witnesses with explicit decoding.
+
+classification:
+  arxiv: [math.NT, math.CO]
+  msc2020: [11B34, 11B13]
+
+sources:
+  - title: Prescribed logarithmic limits for additive representations in Erdős problem 66
+    authors: [Chengyi Fang]
+    id: "https://doi.org/10.5281/zenodo.25121854"
+    type: paper
+    location: "Theorem 1, §§5–7 (including Proposition 4), and Appendix A"
+    relationship: adapts
+    license: CC-BY-4.0
+    note: >-
+      The positive-limit construction uses Fang's grid, sampling and near/far
+      proof framework with a different finite digit construction. The result
+      here also treats zero and the sparse-prescription consequences. The
+      adapted Lean sources are identified separately below.
+  - title: Problems and results in additive number theory
+    authors: [Paul Erdős]
+    contributors:
+      - name: Paul Erdős
+        role: problem-proposer
+    id: "https://users.renyi.hu/~p_erdos/1956-17.pdf"
+    type: paper
+    location: "Colloque sur la théorie des nombres (1956), pp. 127 and 131, especially the question following (7)"
+    relationship: background
+    note: The original ordered-count question asks for a nonzero limit without a density-zero exceptional set.
+  - title: Prescribed logarithmic counts for sums of two integers
+    authors: [Chengyi Fang]
+    id: "https://hexagonmath.org/2612.01081v1"
+    type: paper
+    location: "§8, especially Corollary 8.5 (https://hexagonmath.org/pdf/2612.01081v1#page=22)"
+    relationship: background
+    license: CC-BY-4.0
+    note: >-
+      The aggregate repair bound counts pairs with a changed coordinate in an
+      independent-sampling setting; it is not the pointwise sharp bound or
+      the universal zero-union criterion stated here.
+  - title: An improved upper bound for colorings without symmetrically colored k-term arithmetic progressions
+    authors: [R. Shi, Y. Dong]
+    id: "https://arxiv.org/abs/2607.20752"
+    type: paper
+    location: "§§3–4"
+    relationship: background
+    note: Layered norm coloring.
+  - title: A thin asymptotic basis with sublogarithmic representation function
+    authors: [Asaka Astronage]
+    id: "https://hexagonmath.org/2612.00888v1"
+    type: paper
+    location: "§§3–4"
+    relationship: background
+    note: Triangular translations and fiber bounds in a sublogarithmic construction.
+  - title: Generalized Sidon sets
+    authors: [J. Cilleruelo, I. Z. Ruzsa, C. Vinuesa]
+    id: "https://arxiv.org/abs/0909.5024"
+    type: paper
+    location: "Advances in Mathematics 225 (2010), 2786–2807, §§3–4"
+    relationship: background
+    note: Finite-field parabola constructions.
+
+related_formalizations:
+  - id: "https://github.com/F1Justin/MathLab/tree/f0f9d9b8d42bcefc034d34df5224a9cdb61180e1/papers/editions/erdos-66-limit/lean"
+    relationship: adapts
+    note: >-
+      Code source: Fang's MathLab release erdos-66-limit-v1.0.0
+      (https://github.com/F1Justin/MathLab/releases/tag/erdos-66-limit-v1.0.0).
+      The adapted Lean modules in Erdos66/Fang retain their MIT notices and license.
+      Erdos66/PrescribedLimit.lean also adapts parts of Compact.lean and FullTail.lean.
+  - id: "https://data.palomar-registry.org/entries/PALOMAR-2026-12-14-000045-v1.json"
+    relationship: other
+    note: >-
+      Fang's PALOMAR-2026-12-14-000045 v1 verifies the same all-positive
+      limit theorem, including the convolution bridge and unordered variants,
+      at c10dd69e2898d285a6b277aa6172b3d72cf417b5, not the tagged code source
+      pinned above. It is not a registration of this stability development.
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/a370ac7b70407eff0cef2472ba36997aeba5a45f/FormalConjectures/ErdosProblems/66.lean#L40-L41"
+    relationship: adapts
+    note: >-
+      Erdos66.lean adapts the legacy Erdős 66 statement.
+      Erdos66/Counting.lean adapts the natural-number specializations of
+      FormalConjecturesForMathlib/Algebra/Group/Indicator.lean and
+      FormalConjecturesForMathlib/Combinatorics/Additive/Convolution.lean
+      from the same commit, with the original Apache-2.0 attribution.
+  - id: "https://github.com/epoch-research/LeanOpenProblems-results/blob/75414cedbdb671746455ce7c523c62e7677451d3/runs/erdos-gpt-6-astra-1000usd-t4aijzkukl7718bm/Erdos66.erdos_66/Submission/UnrestrictedRepairIncidenceExplore.lean#L23"
+    relationship: other
+    note: >-
+      Epoch's finite incidence identity specializes to the sharp bound at a
+      single target. This is mathematical overlap, not reused code or an
+      antecedent for preservation of finite limits.
+  - id: "https://github.com/epoch-research/LeanOpenProblems-results/blob/bc034f995df7176a1a44199f665f936b18ea0d17/runs/bloom68-gpt62astra-swarm32/b68p-sw32-e66-b26qqi7ycqx1rjck/Erdos66.erdos_66/Submission/prover-9/Spec.lean"
+    relationship: other
+    note: >-
+      The earlier Epoch GPT-6.2 Astra swarm's prover-9 and prover-19
+      submissions supply c = 1/4 using the ordered count and natural log.
+  - id: "https://github.com/epoch-research/LeanOpenProblems-results/blob/c8a4bc90c56fd3f2ba82e3d8ad41a67313ae0029/runs/erdos-gpt-6.3-astra_max-01a269b4-94cd-723a-b0c3-a95c32da48f7/Erdos66.erdos_66/Submission/Spec.lean"
+    relationship: other
+    note: >-
+      The later Epoch GPT-6.3 Astra proof linked by T. F. Bloom
+      (https://www.erdosproblems.com/66) supplies c = 1 with the same
+      normalization. Neither Epoch witness is a universal stability result.
+  - id: "https://data.palomar-registry.org/entries/PALOMAR-2026-12-03-000117-v1.json"
+    relationship: other
+    note: Astronage's registered sublogarithmic basis has limit zero, not the nonzero limit of Problem 66.
+  - id: "https://conjectures.io/results/dd63ba31-a22e-425a-a036-5f8318fd39ee"
+    relationship: other
+    note: JenW1N's verification record concerns the displayed existential target; no comparison of proof code is made.
+  - id: "https://itsdavis.com/solved-conjectures/docs/verification/shared-lean-20261218/#logbasisonesided"
+    relationship: other
+    note: Davis's Lean development ports Fang and adds eventual one-sided approach to the prescribed limit.
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/294658"
+    relationship: other
+    note: Another credited port of Fang's positive-limit result, not a separate proof.
+
+status:
+  scope: >-
+    Counts are ordered, with the diagonal counted once and the prefix [0,n]
+    inclusive. Limits use the natural logarithm along the full natural-number
+    tail; the ratios are zero at n = 0 and n = 1 under Lean's convention
+    for division by zero. The sorry counts exclude deliberate proof holes in
+    Challenge.lean, which has concrete definitions. No priority claim is made.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: Erdos66.Submission.stability
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Erdos66.Submission.zero_test
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Erdos66.Submission.sharp_bound
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Erdos66.Submission.attainable
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Erdos66.Submission.erdos_66
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Erdos66.Submission.prescribe
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Erdos66.Submission.words
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Erdos66.Submission.continuum
+      file: Solution.lean
+      comparator_config: comparator.json
+
+fidelity:
+  divergences: >-
+    The audited statements use direct ordered-pair cardinality rather than
+    the equivalent indicator convolution. The attainable-limit witness excludes
+    zero. For positive c its limit forces infinitude, which is not a separate
+    clause of the declaration; for c = 0 the empty set suffices. Fang's
+    unordered variants are not audited here. A 48-digit oracle with a carry
+    split replaces the release's finite digit construction; the near/far
+    estimates are retuned for an endpoint multiplicity bound of 2^96. The
+    proof uses estimates uniform over all later finite horizons for prefix
+    compactness, not a separately claimed horizon theorem.
+
+alignment:
+  namespace: Erdos66.Submission
+  stability: >-
+    Stability quantifies over all A, B and real c, requiring A and B to agree
+    outside S. The pointwise extremizer is not a finite-limit witness;
+    necessity in the zero-union test uses separated reflected prefixes.
+  erdos_66: >-
+    The unqualified existential target asks for a set A of naturals and a
+    real c ≠ 0 with limit c. The proof takes c = 1 via attainable.
+  membership: >-
+    Arbitrary membership may be prescribed at every point of the mask,
+    including zero when it belongs to the mask. Words of length k+1 occupy
+    consecutive positions starting at 2^((k+1)^3). Word and family witnesses
+    exclude zero. The injection in continuum decodes the index set by
+    membership at those starts.
+
+automation:
+  methods:
+    - method: manual
+      tool_setup: Carlos Trujillo directed the project and is responsible for its scope and maintenance.
+    - method: agent
+      models: [gemini-4-neon, gemini-helium, gemini-4-carbon, claude-opus-5-5]
+      framework: omp (Oh My Pi)
+      tool_setup: >-
+        gemini-4-neon assisted with research, Lean development, experiments
+        and coordination; gemini-helium scouted; gemini-4-carbon and
+        claude-opus-5-5 reviewed the work.
+    - method: agent
+      models: [GPT-6.3 Astra, GPT-6.2 Sol, Claude Opus 5.5]
+      framework: omp (Oh My Pi)
+      tool_setup: >-
+        Agent-assisted source mapping, proof integration, release drafting,
+        literature checks and review, using the local shell, Lean and Lake.
+  notes: Agents contributed to mathematical discovery, formalization, integration and verification.
+
+review:
+  status: agent-reviewed
+  reviewers: [gemini-4-carbon, claude-opus-5-5]
+  notes: >-
+    Agents reviewed the mathematics, Lean development, provenance and
+    statement alignment. No human peer review or source-author endorsement
+    is claimed. This development has not been submitted to or registered with Palomar.
