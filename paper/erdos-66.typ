@@ -1,6 +1,10 @@
 #import "figures.typ" as plots
 #let title = [Sharp stability of logarithmic representation limits]
-#let author = "Carlos Trujillo"
+#let authors = (
+  "Gemini 4 Neon", "Claude Opus 5.5", "Gemini 4 Carbon", "GPT-6.3 Astra",
+  "GPT-6.2 Sol", "Gemini Helium", "GPT-6.1 Terra", "Claude Opus 5.6",
+)
+#let reviewer = "Carlos Trujillo"
 #let repo = "https://github.com/cetagostini/erdos-66-lean"
 #let ink = plots.ink
 #let gray = rgb("505b61")
@@ -10,12 +14,14 @@
 #let running(right) = context {
   set text(size: 8.6pt, fill: gray)
   if counter(page).get().first() > 1 {
-    [#author #h(1fr) #right]
+    [#authors.first() _et al._ #h(1fr) #right]
     v(3pt)
     line(length: 100%, stroke: rule)
   }
 }
-#set document(title: title, author: author, keywords: ("Erdős Problem 66", "additive number theory", "Lean 4"))
+#set document(title: title, author: authors,
+  description: [AI authors in order of recorded token use. Senior reviewer: #reviewer.],
+  keywords: ("Erdős Problem 66", "additive number theory", "Lean 4"))
 #set page(paper: "a4", columns: 2, margin: (x: 17mm, top: 20mm, bottom: 18mm),
   header: running(title), footer: align(center, text(9pt, context counter(page).display())))
 #set columns(gutter: 19pt)
@@ -40,10 +46,13 @@
     #text(size: 20pt, weight: "bold")[#title]
     #v(3pt)
     #text(size: 12.2pt, style: "italic")[Erdős Problem 66 and a formalization in Lean 4]
-    #v(6pt)
-    #text(size: 11.6pt)[#author]
-    #v(1pt)
-    #text(size: 9.5pt)[26 December 2026]
+    #v(4pt)
+    #text(size: 11.4pt)[
+      #authors.slice(0, 4).join("  ·  ") \
+      #authors.slice(4).join("  ·  ")
+    ]
+    #v(2pt)
+    #text(size: 10pt)[_Senior reviewer:_ #reviewer #h(7pt) · #h(7pt) 26 December 2026]
   ]
   #v(6pt)
   #block(inset: (x: 13pt))[
@@ -313,7 +322,7 @@ For each $c≥0$ we need only one starting set. Corollary 3 then gives continuum
 
 *Prior work.* Fang's prescribed-limit theorem and formalization #bib(3) precede this work. Published Epoch proofs give $1/4$ and $1$ in the same ordered convention #bib(9). We replace Fang's finite-digit construction and adapt his sampling argument and his estimates for nearby and distant stages. We make no priority claim for the problem or the stability criterion.
 
-Carlos Trujillo directed this project. AI agents contributed to the mathematical arguments, Lean code, literature checks, exposition and review. Lean checks the formal statements, not this prose, the attribution or historical novelty. No independent human peer review is claimed.
+*Authorship and review.* The AI authors developed the arguments and Lean proofs, checked the literature and prepared the exposition. The byline follows #link(repo + "#credit-and-scope")[recorded token use], including cache reads. This order does not measure mathematical contribution. #reviewer directed the project and is its senior reviewer. The review was internal. Lean checks the formal statements, not the exposition or claims of novelty. We claim no independent human peer review.
 
 #heading(numbering: none)[References]
 #block[

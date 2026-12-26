@@ -198,26 +198,36 @@ alignment:
 automation:
   methods:
     - method: manual
-      tool_setup: Carlos Trujillo directed the project and is responsible for its scope and maintenance.
+      tool_setup: >-
+        Carlos Trujillo directed the project, is the senior reviewer of the
+        manuscript and is responsible for the formalization and its maintenance.
     - method: agent
-      models: [gemini-4-neon, gemini-helium, gemini-4-carbon, claude-opus-5-5]
+      models: [gemini-4-neon, claude-opus-5-5, gemini-4-carbon, gemini-helium]
+      framework: Antigravity
+      tool_setup: >-
+        Gemini 4 Neon coordinated the research, ran experiments and wrote
+        Lean proofs. Gemini Helium scouted. Gemini 4 Carbon and Claude Opus
+        5.5 reviewed the work.
+    - method: agent
+      models: [GPT-6.3 Astra, Claude Opus 5.5, GPT-6.2 Sol, GPT-6.1 Terra, Claude Opus 5.6]
       framework: omp (Oh My Pi)
       tool_setup: >-
-        gemini-4-neon assisted with research, Lean development, experiments
-        and coordination; gemini-helium scouted; gemini-4-carbon and
-        claude-opus-5-5 reviewed the work.
-    - method: agent
-      models: [GPT-6.3 Astra, GPT-6.2 Sol, Claude Opus 5.5]
-      framework: omp (Oh My Pi)
-      tool_setup: >-
-        Agent-assisted source mapping, proof integration, release drafting,
-        literature checks and review, using the local shell, Lean and Lake.
-  notes: Agents contributed to mathematical discovery, formalization, integration and verification.
+        Claude Opus 5.5 and 5.6 worked on the schedule for the construction.
+        GPT-6.3 Astra, Claude Opus 5.5, GPT-6.2 Sol and GPT-6.1 Terra worked
+        on proof integration and verification. Agents also checked sources,
+        reviewed the arguments and prepared the paper and release.
+  notes: >-
+    The paper credits eight AI models in descending order of recorded token
+    use across Antigravity and OMP. The README gives the counts, including
+    cache reads, and excludes the separate publishing session from the order.
+    Project authorship and maintenance refer to the human responsible for
+    the formalization.
 
 review:
   status: agent-reviewed
   reviewers: [gemini-4-carbon, claude-opus-5-5]
   notes: >-
     Agents reviewed the mathematics, Lean development, provenance and
-    statement alignment. No human peer review or source-author endorsement
-    is claimed. This development has not been submitted to or registered with Palomar.
+    statement alignment. Carlos Trujillo's senior review was internal.
+    No independent human peer review or source-author endorsement is claimed.
+    This development has not been submitted to or registered with Palomar.

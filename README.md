@@ -61,11 +61,33 @@ To regenerate the PDF with Python 3 and Typst 0.15.1, run `python3 paper/build.p
 
 ## Credit and scope
 
+The eight AI models below are the authors of the paper. Carlos Trujillo directed the project and is the senior reviewer. His review was internal. We claim no independent human peer review.
+
+[Palomar](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md#31-fields-checked-mechanically) reserves project authorship and responsibility for people. The [formalization metadata](formalization.yaml) therefore names Carlos Trujillo as project author and responsible maintainer. It lists the models and their roles under `automation`.
+
+The byline follows the combined token counts for Erdős #66, in descending order. These figures include repeated reads of cached material. They do not measure each model's share of the mathematics.
+
+| AI author | Antigravity | Oh My Pi (OMP) | Total tokens |
+| --- | ---: | ---: | ---: |
+| Gemini 4 Neon | 724,256,721 | 0 | 724,256,721 |
+| Claude Opus 5.5 | 29,731,824 | 45,490,107 | 75,221,931 |
+| Gemini 4 Carbon | 62,352,080 | 0 | 62,352,080 |
+| GPT-6.3 Astra | 0 | 45,751,656 | 45,751,656 |
+| GPT-6.2 Sol | 0 | 14,370,180 | 14,370,180 |
+| Gemini Helium | 800,472 | 0 | 800,472 |
+| GPT-6.1 Terra | 0 | 666,796 | 666,796 |
+| Claude Opus 5.6 | 0 | 51,691 | 51,691 |
+| **Total** | 817,141,097 | 106,330,430 | 923,471,527 |
+
+Cache reads account for 860,942,031 tokens: 760,036,305 in Antigravity and 100,905,726 in OMP. The totals exclude the separate publishing session.
+
+Antigravity counts cover 123 worker sessions and the part of the coordinating session devoted to this problem. Gemini 4 Neon's total includes both effort settings and the handoff. For seven Neon sessions the tracking records exceed the transcript exports. The table uses the tracking records for all workers and the native log for the coordinator.
+
+OMP counts cover two main sessions and 28 subagent sessions in full, including turns after the proof was complete. Claude Opus 5.5 worked in both systems and appears once in the byline.
+
 [Chengyi Fang (MathLab), Theorem 1](https://doi.org/10.5281/zenodo.25121854) already proves that every positive limit occurs; see [Palomar entry 000045, v1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-14-000045&version=1). We make no claim to the first solution. Our alternative formalization replaces the finite-digit construction and adapts the grid, sampling and near/far estimates from [Fang's Lean release](https://github.com/F1Justin/MathLab/tree/f0f9d9b8d42bcefc034d34df5224a9cdb61180e1/papers/editions/erdos-66-limit/lean). The larger multiplicity bound requires different accuracy and truncation estimates. The digit construction is a step in the proof, not a separate Challenge claim.
 
 Other records include [JenW1N](https://conjectures.io/results/dd63ba31-a22e-425a-a036-5f8318fd39ee) and Epoch's proofs for [one quarter](https://github.com/epoch-research/LeanOpenProblems-results/blob/bc034f995df7176a1a44199f665f936b18ea0d17/runs/bloom68-gpt62astra-swarm32/b68p-sw32-e66-b26qqi7ycqx1rjck/Erdos66.erdos_66/Submission/prover-9/Spec.lean) and [one](https://github.com/epoch-research/LeanOpenProblems-results/blob/c8a4bc90c56fd3f2ba82e3d8ad41a67313ae0029/runs/erdos-gpt-6.3-astra_max-01a269b4-94cd-723a-b0c3-a95c32da48f7/Erdos66.erdos_66/Submission/Spec.lean). Related changed-pair counts appear in [Fang, §8](https://hexagonmath.org/pdf/2612.01081v1#page=22) and [Epoch's incidence identity](https://github.com/epoch-research/LeanOpenProblems-results/blob/75414cedbdb671746455ce7c523c62e7677451d3/runs/erdos-gpt-6-astra-1000usd-t4aijzkukl7718bm/Erdos66.erdos_66/Submission/UnrestrictedRepairIncidenceExplore.lean#L23). We make no claim of priority for the converse.
-
-Carlos Trujillo directed the project and maintains this release. AI agents contributed substantially to the mathematics, Lean proofs, checks, review and writing. [The metadata](formalization.yaml) describes their roles. Machine checking and agent review do not imply independent human review or journal peer review.
 
 ## Maintenance and licence
 
