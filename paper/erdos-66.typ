@@ -1,10 +1,7 @@
 #import "figures.typ" as plots
 #let title = [Sharp stability of logarithmic representation limits]
-#let authors = (
-  "Gemini 4 Neon", "Claude Opus 5.5", "Gemini 4 Carbon", "GPT-6.3 Astra",
-  "GPT-6.2 Sol", "Gemini Helium", "GPT-6.1 Terra", "Claude Opus 5.6",
-)
-#let reviewer = "Carlos Trujillo"
+#let disclosure = [AI-generated mathematics and exposition; formal proofs checked in Lean 4.]
+#let lead = "Carlos Trujillo"
 #let repo = "https://github.com/cetagostini/erdos-66-lean"
 #let ink = plots.ink
 #let gray = rgb("505b61")
@@ -14,13 +11,12 @@
 #let running(right) = context {
   set text(size: 8.6pt, fill: gray)
   if counter(page).get().first() > 1 {
-    [#authors.first() _et al._ #h(1fr) #right]
+    [Erdős Problem 66 #h(1fr) #right]
     v(3pt)
     line(length: 100%, stroke: rule)
   }
 }
-#set document(title: title, author: authors,
-  description: [AI authors in order of recorded token use. Senior reviewer: #reviewer.],
+#set document(title: title, description: disclosure,
   keywords: ("Erdős Problem 66", "additive number theory", "Lean 4"))
 #set page(paper: "a4", columns: 2, margin: (x: 17mm, top: 20mm, bottom: 18mm),
   header: running(title), footer: align(center, text(9pt, context counter(page).display())))
@@ -47,12 +43,9 @@
     #v(3pt)
     #text(size: 12.2pt, style: "italic")[Erdős Problem 66 and a formalization in Lean 4]
     #v(4pt)
-    #text(size: 11.4pt)[
-      #authors.slice(0, 4).join("  ·  ") \
-      #authors.slice(4).join("  ·  ")
-    ]
+    #text(size: 10.6pt, fill: ink)[#disclosure]
     #v(2pt)
-    #text(size: 10pt)[_Senior reviewer:_ #reviewer #h(7pt) · #h(7pt) 26 December 2026]
+    #text(size: 10pt)[_Project lead and internal reviewer:_ #lead #h(7pt) · #h(7pt) 26 December 2026]
   ]
   #v(6pt)
   #block(inset: (x: 13pt))[
@@ -74,11 +67,21 @@
 
 = Introduction
 
-Adjoin a new integer $a$ to a set $A$. For any sum $n$, only two ordered pairs can appear: $(a,n-a)$ and $(n-a,a)$. They appear exactly when $n-a$ belongs to the enlarged set. For $n=2a$ they coincide. Thus changing membership at ten positions, say, changes the count by at most twenty, however large $n$ becomes.
+Where can we change membership in a set $A$ without disturbing the limit of $r_(A)(n) \/ log n$? Proposition 1 gives the exact criterion. Arbitrary changes on $S$ preserve every finite limit if and only if $|S ∩ [0,n]|=o(log n)$.
 
-Erdős asked whether the number of ordered representations of $n$ by a fixed set, divided by $log n$, can have a nonzero limit #bib(1). He later singled out the value $1$ #bib(2). Fang proved that every prescribed $c>0$ occurs #bib(3).
+Changing membership at $a$ affects at most two ordered pairs with sum $n$: $(a,n-a)$ and $(n-a,a)$. This explains why the size condition suffices. For the converse we arrange for many changed positions to acquire partners at the same sum, infinitely often.
 
-Suppose we have found one such set. After division by $log n$, the effect of finitely many changes tends to zero. Can we specify infinitely many positions at which we are free to change membership?
+Erdős asked whether a nonzero limit could occur #bib(1), and later asked for $1$ #bib(2). Chengyi Fang proved that every $c>0$ occurs #bib(3). The stability proof here does not use his existence theorem. Combining the two results gives continuum many sets for each positive limit. Our Lean proof of existence replaces Fang's finite-digit construction and adapts his sampling argument and estimates for nearby and distant stages.
+
+== Methodology and provenance
+
+AI agents developed the stability and coding arguments and the alternative digit construction. They searched the literature, drafted the exposition and references, and wrote the Typst code for the figures.
+
+In Antigravity, Gemini Helium surveyed possible approaches. Gemini 4 Neon coordinated the work, ran experiments and wrote Lean proofs. Gemini 4 Carbon and Claude Opus 5.5 reviewed the arguments.
+
+In Oh My Pi, Claude Opus 5.5 and Claude Opus 5.6 worked on the choice of parameters at successive stages. GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra and Claude Opus 5.5 integrated the proofs and ran verification checks.
+
+#lead directed the project and reviewed the manuscript internally. We claim neither a full human check of the arguments and citations nor independent human peer review. Lean, con-ron and NanoDa checked the proofs of the eight statements in #ref(<checked-claims>, supplement: [§]). These checks do not verify the written argument or establish novelty. The #link(repo)[repository] and attached archive give the proofs, model roles and verification procedure.
 
 = Problem
 
@@ -88,7 +91,7 @@ For example, $A={2,5,8}$ gives $r_(A)(10)=3$: the two orders of $2+8$ and the si
 $ lim_(n → ∞) frac(r_(A)(n), log n) = c ∈ ℝ. $
 The logarithm is natural and the limit runs through all integers $n≥2$. We cannot discard an infinite set of exceptions, even one of density zero.
 
-Fix the set $S ⊆ ℕ$ of positions where changes are allowed. We call $S$ a _mask_ and write $s(n)=|S ∩ [0,n]|$, counting both endpoints. We want a condition on $S$ alone: whenever $L(A)$ exists, every set agreeing with $A$ outside $S$ must have that same limit.
+Call the set $S ⊆ ℕ$ of allowed positions a _mask_. Write $s(n)=|S ∩ [0,n]|$, counting both endpoints. Outside the mask, membership must stay fixed.
 
 = Proposition
 
@@ -108,7 +111,7 @@ Compare the masks ${2^j : j≥0}$ and ${2^(j^2) : j≥0}$. For $m=floor(log_2 n)
   caption: [The two ratios at $n=2^m$. The dashed line is the nonzero limit for the powers of two.],
 ) <prefixes>
 
-For the powers of two, binary expansion gives $r_(S)(n)≤2$. Adjoining them to the empty set therefore preserves the limit zero. But $(m+1) \/ log n → 1 \/ log 2$, so (i) fails. By the proposition, adjoining these same powers to some other set of limit zero must destroy that limit.
+For the powers of two, binary expansion gives $r_(S)(n)≤2$, yet $s(n) \/ log n → 1 \/ log 2$. Thus adjoining $S$ preserves the limit zero for the empty set but, by Proposition 1, fails for some other set of limit zero.
 
 == Counting the affected pairs
 
@@ -122,7 +125,6 @@ Dividing by $log n$ proves (i) $⇒$ (ii), and (ii) $⇒$ (iii) follows by takin
 
 But $r_(ℕ)(n)=n+1$, so the equality case gives no finite limit. To disprove (iii) we must start with a set of limit zero.
 
-#pagebreak(weak: true)
 == The converse by reflection
 
 Assume (iii). Taking $A=∅$ gives $L(S)=0$. If (i) fails, there is an $ε>0$ and there are arbitrarily large $q$ such that
@@ -173,6 +175,7 @@ whereas $log n≥(k+1)^3 log 2$. Thus (i) holds. Put a position in $P$ exactly w
 
 To encode $T⊆ℕ$, fill word $k$ with ones if $k∈T$ and zeros otherwise. Its first bit recovers membership: $k∈T$ if and only if $b_k∈A$. This gives continuum many distinct $A$, the most possible for subsets of $ℕ$.#square
 
+#pagebreak(weak: true)
 == The starting set for a positive limit
 
 Corollary 3 uses just one set with limit $c$. The rest of this section outlines how the Lean proof constructs it for $c>0$. Our construction differs from Fang's in the choice of finite digits.
@@ -185,7 +188,6 @@ The integrand is unbounded at both ends. Appendix B gives a discrete proof that 
 
 The first few weights may exceed one, so we cannot simply use them as probabilities. And even a correct expectation at each $n$ would not give us one set $A$ with small errors at every sufficiently large $n$.
 
-#pagebreak(weak: true)
 == A digit shared by many sums
 
 We group eligible positions by digit labels and sample each group together. This lets many sums impose the same condition on the sample.
@@ -261,6 +263,7 @@ Since $J(η)$ is independent of $N$, we can let the tolerances decrease to zero 
 
 Finally choose $j$ with $X_(j+2)≤n<X_(j+3)$. For large $j$, two summands below $X_(j+1)$ cannot reach $n$. Group pairs by the stage of the larger summand: it lies in $I_(j+1)$ or $I_(j+2)$. Thus exactly two consecutive stage estimates suffice, doubling the cross terms to count both orders. In each far term the older interval has length $o(n)$, so its model contribution is $o(log n)$ by the endpoint estimate in Appendix B. The remaining errors are also $o(log n)$, since both tolerances tend to zero. This proves $r_(A)(n)=(w∗w)(n)+o(log n)$ along the full sequence, and hence $L(A)=c$.
 
+#pagebreak(weak: true)
 = Validation
 
 == An exact count at one sum
@@ -275,14 +278,13 @@ The diagonal is easy to count twice by mistake. Take $n=10$ and delete $S={2,5,8
 
 We lose $2·4-3=5$ pairs, leaving six. This example attains the bound of Lemma 2. It also shows why the correction term is $r_(S)(n)$ rather than the number of unordered pairs in $S$.
 
-#pagebreak(weak: true)
 == Formal verification
 
 In `Challenge.lean`, `Set.ncard` counts the pairs. The proof library instead sums products of indicators. For each $x$ in `Finset.range (n + 1)`, the only possible partner is $n-x$. Their product of indicators is one precisely when both belong to $A$. So the two definitions agree, even on the diagonal. `Solution.lean` proves this identity and its counterpart for $s(n)$.
 
 The cast `: ℝ` converts the count to a real number before division. Lean takes the ratios at zero and one to be zero. Neither value affects `Tendsto … atTop (nhds c)`, which requires convergence to $c$ through all natural targets.
 
-== What the kernels checked
+== What the kernels checked <checked-claims>
 
 Comparator matches the following eight claims in `Challenge.lean` with the proofs in `Solution.lean`. Each claim uses the same counting convention as @deletion.
 
@@ -312,17 +314,13 @@ The proofs use `simpa only` to pass between the two counting conventions. The pr
 
 The Lean 4.37.1 kernel accepted the proofs, as did con-ron and NanoDa. The comparison allows three axioms: `propext`, `Classical.choice` and `Quot.sound`.
 
-#colbreak()
-
 = Conclusions
 
-We can now answer the question in the introduction. At the positions $2^(j^2)$ we may make any changes we like. At the positions $2^j$ we have no such guarantee. The difference is that logarithmically many positions can all acquire partners at the same sum. The reflections arrange this infinitely often while contributing too few pairs on their own to affect the limit.
+At the positions $2^(j^2)$ we may make any changes we like. At the positions $2^j$ we have no such guarantee. Logarithmically many positions can all acquire partners at the same sum. The reflections arrange this infinitely often while contributing too few pairs on their own to affect the limit.
 
 For each $c≥0$ we need only one starting set. Corollary 3 then gives continuum many. In particular, we can require $r_(A)(n) ∼ log n$ and still choose every bit at the positions $b_k$. Appendix A shows how to read them back.
 
-*Prior work.* Fang's prescribed-limit theorem and formalization #bib(3) precede this work. Published Epoch proofs give $1/4$ and $1$ in the same ordered convention #bib(9). We replace Fang's finite-digit construction and adapt his sampling argument and his estimates for nearby and distant stages. We make no priority claim for the problem or the stability criterion.
-
-*Authorship and review.* The AI authors developed the arguments and Lean proofs, checked the literature and prepared the exposition. The byline follows #link(repo + "#credit-and-scope")[recorded token use], including cache reads. This order does not measure mathematical contribution. #reviewer directed the project and is its senior reviewer. The review was internal. Lean checks the formal statements, not the exposition or claims of novelty. We claim no independent human peer review.
+Fang's prescribed-limit theorem and formalization #bib(3) precede this work. Published Epoch proofs give $1/4$ and $1$ in the same ordered convention #bib(9). We make no priority claim for the problem or the stability criterion.
 
 #heading(numbering: none)[References]
 #block[

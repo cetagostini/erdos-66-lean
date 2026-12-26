@@ -199,8 +199,8 @@ automation:
   methods:
     - method: manual
       tool_setup: >-
-        Carlos Trujillo directed the project, is the senior reviewer of the
-        manuscript and is responsible for the formalization and its maintenance.
+        Carlos Trujillo directed the project and reviewed the manuscript
+        internally. He is responsible for the formalization and its maintenance.
     - method: agent
       models: [gemini-4-neon, claude-opus-5-5, gemini-4-carbon, gemini-helium]
       framework: Antigravity
@@ -217,17 +217,18 @@ automation:
         on proof integration and verification. Agents also checked sources,
         reviewed the arguments and prepared the paper and release.
   notes: >-
-    The paper credits eight AI models in descending order of recorded token
-    use across Antigravity and OMP. The README gives the counts, including
-    cache reads, and excludes the separate publishing session from the order.
-    Project authorship and maintenance refer to the human responsible for
-    the formalization.
+    Agents developed the stability and coding arguments and the alternative
+    finite-digit construction. They wrote Lean proofs, searched the literature,
+    drafted the exposition and references, and produced the figures in Typst.
+    The README records usage separately from the account of model roles.
 
 review:
   status: agent-reviewed
   reviewers: [gemini-4-carbon, claude-opus-5-5]
   notes: >-
     Agents reviewed the mathematics, Lean development, provenance and
-    statement alignment. Carlos Trujillo's senior review was internal.
-    No independent human peer review or source-author endorsement is claimed.
+    statement alignment. Carlos Trujillo reviewed the manuscript internally.
+    No full human verification of the written arguments and citations,
+    independent human peer review or source-author endorsement is claimed.
+    Kernel checks cover the eight formal statements, not the prose or novelty.
     This development has not been submitted to or registered with Palomar.
