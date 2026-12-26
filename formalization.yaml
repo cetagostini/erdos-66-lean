@@ -7,8 +7,12 @@ project:
   responsible_maintainers: [Carlos Trujillo]
   license: Apache-2.0
   description: >-
-    Changes confined to a set S preserve every finite limit of the ordered
-    two-sum count divided by log n if and only if |S ∩ [0,n]| = o(log n).
+    For s(n) = |S ∩ [0,n]| and σ = limsup s(n)/log n, changing membership
+    on S gives a normalized absolute difference of upper limit at most 2σ.
+    If S itself has limit zero, adjoining S to a suitable set of limit zero
+    attains 2σ, including when σ is infinite. Thus changes on S preserve every
+    finite limit of the ordered two-sum count divided by log n exactly when
+    s(n) = o(log n).
     It suffices to test whether union with S preserves the limit zero for
     every set with limit zero. At each target n the exact change bound is
     2|S ∩ [0,n]| − r_S(n), attained by comparing ℕ with ℕ minus S, where
@@ -16,7 +20,7 @@ project:
     are exactly the nonnegative reals, yielding a witness with limit 1 for
     Erdős Problem 66. At every such limit one can prescribe membership on a
     sublogarithmic mask, place arbitrary words in slots of increasing length,
-    and embed the subsets of ℕ into the witnesses with explicit decoding.
+    and still encode an arbitrary subset of ℕ at separate positions.
 
 classification:
   arxiv: [math.NT, math.CO]
@@ -27,14 +31,15 @@ sources:
     authors: [Chengyi Fang]
     id: "https://doi.org/10.5281/zenodo.25121854"
     type: paper
-    location: "Theorem 1, §§5–7 (including Proposition 4), and Appendix A"
+    location: "Theorem 1, Proposition 4, §§4–8 and Appendix A"
     relationship: adapts
     license: CC-BY-4.0
     note: >-
-      The positive-limit construction uses Fang's grid, sampling and near/far
-      proof framework with a different finite digit construction. The result
-      here also treats zero and the sparse-prescription consequences. The
-      adapted Lean sources are identified separately below.
+      The positive-limit proof adapts Fang's sixteen-plane construction,
+      grid, sampling and estimates for nearby and distant stages. The paper's
+      separate positive-level stability argument uses the tests in Proposition
+      4 and the random construction in §§5–8. The Lean code does not formalize
+      that extension. The adapted Lean sources are identified separately below.
   - title: Problems and results in additive number theory
     authors: [Paul Erdős]
     contributors:
@@ -45,6 +50,41 @@ sources:
     location: "Colloque sur la théorie des nombres (1956), pp. 127 and 131, especially the question following (7)"
     relationship: background
     note: The original ordered-count question asks for a nonzero limit without a density-zero exceptional set.
+  - title: A survey of problems in combinatorial number theory
+    authors: [Paul Erdős]
+    id: "https://users.renyi.hu/~p_erdos/1980-03.pdf"
+    type: paper
+    location: "Annals of Discrete Mathematics 6 (1980), p. 98, (4)"
+    relationship: background
+    note: The later formulation asks for limit one.
+  - title: Problems and results on additive properties of general sequences. I
+    authors: [Paul Erdős, András Sárközy]
+    id: "https://doi.org/10.2140/pjm.1985.118.347"
+    type: paper
+    location: "Pacific Journal of Mathematics 118 (1985), p. 348, (7)–(13)"
+    relationship: background
+    note: Mean-square obstruction to approximating a growing target.
+  - title: An improvement of a theorem of Erdős and Sárközy
+    authors: [G. Horváth]
+    id: "https://doi.org/10.1556/Pollack.2.2007.S.14"
+    type: paper
+    location: "Pollack Periodica 2 (2007), Supplement 1, pp. 155–161"
+    relationship: background
+    note: Pointwise obstruction at the square-root scale.
+  - title: Representations of integers as the sum of k terms
+    authors: [Paul Erdős, Prasad Tetali]
+    id: "https://doi.org/10.1002/rsa.3240010302"
+    type: paper
+    location: "Random Structures & Algorithms 1 (1990), pp. 245–246, Theorem 1"
+    relationship: background
+    note: Two-sided logarithmic bounds for strictly increasing summands.
+  - title: Representation functions with prescribed rates of growth
+    authors: [Christian Táfula]
+    id: "https://arxiv.org/abs/2405.01530v3"
+    type: paper
+    location: "Equation (1.1) and Conjecture 1.6"
+    relationship: background
+    note: Fang's prescribed limits between zero and one contradict the binary unweighted case.
   - title: Prescribed logarithmic counts for sums of two integers
     authors: [Chengyi Fang]
     id: "https://hexagonmath.org/2612.01081v1"
@@ -84,7 +124,9 @@ related_formalizations:
     note: >-
       Code source: Fang's MathLab release erdos-66-limit-v1.0.0
       (https://github.com/F1Justin/MathLab/releases/tag/erdos-66-limit-v1.0.0).
-      The adapted Lean modules in Erdos66/Fang retain their MIT notices and license.
+      The 105 Lean modules under Erdos66/Fang marked "Adapted from MathLab"
+      contain 13,045 lines including comments, blank lines and local changes.
+      They retain their MIT notices and license.
       Erdos66/PrescribedLimit.lean also adapts parts of Compact.lean and FullTail.lean.
   - id: "https://data.palomar-registry.org/entries/PALOMAR-2026-12-14-000045-v1.json"
     relationship: other
@@ -123,7 +165,10 @@ related_formalizations:
     note: Astronage's registered sublogarithmic basis has limit zero, not the nonzero limit of Problem 66.
   - id: "https://conjectures.io/results/dd63ba31-a22e-425a-a036-5f8318fd39ee"
     relationship: other
-    note: JenW1N's verification record concerns the displayed existential target; no comparison of proof code is made.
+    note: >-
+      JenW1N's 11 December 2026 verification concerns existence of a nonzero
+      limit, as reported by Fang (p. 1 and reference 7). No comparison of
+      proof code is made.
   - id: "https://itsdavis.com/solved-conjectures/docs/verification/shared-lean-20261218/#logbasisonesided"
     relationship: other
     note: Davis's Lean development ports Fang and adds eventual one-sided approach to the prescribed limit.
@@ -142,6 +187,12 @@ status:
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
   main_results:
+    - declaration: Erdos66.Submission.limsup_bound
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Erdos66.Submission.limsup_attained
+      file: Solution.lean
+      comparator_config: comparator.json
     - declaration: Erdos66.Submission.stability
       file: Solution.lean
       comparator_config: comparator.json
@@ -166,6 +217,9 @@ status:
     - declaration: Erdos66.Submission.continuum
       file: Solution.lean
       comparator_config: comparator.json
+    - declaration: Erdos66.Submission.words_continuum
+      file: Solution.lean
+      comparator_config: comparator.json
 
 fidelity:
   divergences: >-
@@ -173,11 +227,11 @@ fidelity:
     the equivalent indicator convolution. The attainable-limit witness excludes
     zero. For positive c its limit forces infinitude, which is not a separate
     clause of the declaration; for c = 0 the empty set suffices. Fang's
-    unordered variants are not audited here. A 48-digit oracle with a carry
-    split replaces the release's finite digit construction; the near/far
-    estimates are retuned for an endpoint multiplicity bound of 2^96. The
-    proof uses estimates uniform over all later finite horizons for prefix
-    compactness, not a separately claimed horizon theorem.
+    unordered variants are not audited here. The 48-place variant gives each
+    class place its own filler instead of a separate buffer. Its 2^96 cap is
+    weaker than Fang's 2^16 and requires tighter tolerances. The finite-horizon
+    bounds are internal to the existence proof. The written results on testing
+    a single positive limit and on mixed counts are outside the comparison.
 
 alignment:
   namespace: Erdos66.Submission
@@ -185,6 +239,11 @@ alignment:
     Stability quantifies over all A, B and real c, requiring A and B to agree
     outside S. The pointwise extremizer is not a finite-limit witness;
     necessity in the zero-union test uses separated reflected prefixes.
+  logarithmic_extremum: >-
+    The upper bound compares arbitrary sets agreeing off S, whether or not
+    their limits exist. Attainment assumes that S has limit zero and supplies
+    a set R of limit zero. The ENNReal limsup includes infinity. All inputs
+    to logPeak in the compared claims are nonnegative.
   erdos_66: >-
     The unqualified existential target asks for a set A of naturals and a
     real c ≠ 0 with limit c. The proof takes c = 1 via attainable.
@@ -193,7 +252,8 @@ alignment:
     including zero when it belongs to the mask. Words of length k+1 occupy
     consecutive positions starting at 2^((k+1)^3). Word and family witnesses
     exclude zero. The injection in continuum decodes the index set by
-    membership at those starts.
+    membership at those starts. In words_continuum the prescribed words
+    remain fixed while the index set is read at three times each start.
 
 automation:
   methods:
@@ -217,9 +277,11 @@ automation:
         on proof integration and verification. Agents also checked sources,
         reviewed the arguments and prepared the paper and release.
   notes: >-
-    Agents developed the stability and coding arguments and the alternative
-    finite-digit construction. They wrote Lean proofs, searched the literature,
-    drafted the exposition and references, and produced the figures in Typst.
+    Agents developed the stability and coding arguments and the finite-digit
+    variant. Feedback supplied to the project proposed counting both orders
+    in the reflection argument, selecting a subsequence realizing the limsup,
+    and coding at three times each slot start. Agents wrote the Lean proofs,
+    searched the literature, drafted the exposition and produced the figures.
     The README records usage separately from the account of model roles.
 
 review:
@@ -230,5 +292,5 @@ review:
     statement alignment. Carlos Trujillo reviewed the manuscript internally.
     No full human verification of the written arguments and citations,
     independent human peer review or source-author endorsement is claimed.
-    Kernel checks cover the eight formal statements, not the prose or novelty.
+    The comparison covers eleven formal statements, not the prose or novelty.
     This development has not been submitted to or registered with Palomar.
