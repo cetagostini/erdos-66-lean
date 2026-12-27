@@ -47,9 +47,7 @@
     #v(3pt)
     #text(size: 12.2pt, style: "italic")[A sharp criterion for ordered sums in Erdős Problem 66]
     #v(4pt)
-    #text(size: 10.6pt, fill: ink)[#disclosure]
-    #v(2pt)
-    #text(size: 10pt)[_Project lead:_ #lead · _Review (§7):_ AI for this revision, human for an earlier draft · December 2026]
+    December 2026
   ]
   #v(6pt)
   #block(inset: (x: 13pt))[
