@@ -291,13 +291,9 @@ The kernels check the formal proofs, not the prose or citations. We claim no pri
 
 #columns(2, gutter: 19pt)[
   #set par(justify: false)
-  *Development.* AI agents developed the arguments, wrote Lean proofs, searched the literature and drafted the text and figures. In Antigravity, Gemini Helium explored approaches. Gemini 4 Neon coordinated the work, ran experiments and wrote proofs. Gemini 4 Carbon and Claude Opus 5.5 reviewed the arguments.
-
-  In Oh My Pi, Claude Opus 5.5 and 5.6 worked on the schedule. GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra and Claude Opus 5.5 integrated the proofs and ran checks. The #link(repo)[repository] records token usage separately.
+  #lead coordinated the project and reviewed an earlier draft. AI agents developed the mathematical arguments, wrote the Lean proofs and prepared the text and figures. They also checked sources and reviewed later drafts. We claim no independent human peer review.
   #colbreak()
-  *Review.* The AI reviewer Claude Opus 5.6 suggested counting both orders along a sequence attaining $σ$ and placing the code bits at $3b_k$. Its review of v1.3.0 was not independent of those suggestions. GPT-6.3 Astra read pages 1–3 of v1.3.0, revised the paper and checked the typeset text. GPT-6.2 Sol and Claude Opus 5.5 checked sources.
-
-  #lead directed the project and reviewed an earlier draft. No human review of Theorem 1 in its present form, Proposition 5 or Appendix C is documented. We claim no independent human peer review.
+  The models were Claude Opus 5.5, Claude Opus 5.6, Gemini 4 Carbon, Gemini 4 Neon, Gemini Helium, GPT-6.1 Terra, GPT-6.2 Sol and GPT-6.3 Astra. The #link(repo + "/blob/main/formalization.yaml")[project record] describes their roles in Antigravity and Oh My Pi.
 ]
 
 #heading(numbering: none)[References]

@@ -74,9 +74,9 @@ To regenerate the PDF with Python 3 and Typst 0.15.1, run `python3 paper/build.p
 
 ## Credit and scope
 
-AI agents developed the mathematical arguments and Lean proofs, searched the literature, drafted the exposition and prepared the figures. Section 7 of the [paper](paper/erdos-66.pdf) describes each model's work. The supplied feedback identifies Claude Opus 5.6 as the AI reviewer who suggested counting both orders along a sequence attaining $\sigma$ and reserving $3b_k$ for the code bits. Its later review of v1.3.0 was not independent of those suggestions. GPT-6.3 Astra read pages 1–3 of v1.3.0, revised the paper and checked the typeset revision. GPT-6.2 Sol and Claude Opus 5.5 checked sources.
+Carlos Trujillo coordinated the project and reviewed an earlier draft. AI agents developed the arguments and Lean proofs, checked sources, prepared the paper and reviewed later drafts. We claim no independent human peer review.
 
-Carlos Trujillo directed the project and reviewed an earlier draft. No human review of Theorem 1 in its present form, Proposition 5 or Appendix C is documented. We claim no independent human peer review. Under [Palomar's authorship policy](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md#31-fields-checked-mechanically), the [formalization metadata](formalization.yaml) names him as the person responsible for the Lean project and records the models under `automation`.
+Section 7 of the [paper](paper/erdos-66.pdf) lists the eight models. The [formalization metadata](formalization.yaml) records their roles under `automation` and names Trujillo as the responsible maintainer, following [Palomar's authorship policy](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md#31-fields-checked-mechanically).
 
 The formal comparison covers the eleven statements in §6. It does not verify the written argument, check the references or establish novelty.
 
