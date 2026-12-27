@@ -44,14 +44,14 @@
   note(69, 50, $1 \/ log 2$, color: muted, width: 48, size: 8.5pt)
 })
 
-#let prefix = (1, 4, 8)
+#let prefix = (2, 5, 8, 9)
 #let q = 10
 #let partners = prefix.map(x => 2 * q - x)
 #let reflection() = panel(236, 100, () => {
   let x(t) = 8 + 11 * t
   segment(x(0), 74, x(2 * q), 74, stroke: axis)
   for i in range(2 * q + 1) { segment(x(i), 71.8, x(i), 76.2, stroke: axis) }
-  segment(x(q), 4, x(q), 74, stroke: dashed)
+  segment(x(q), 14, x(q), 74, stroke: dashed)
   for (i, a) in prefix.enumerate() {
     let b = partners.at(i)
     let h = 74 - 9 * (q - a)
@@ -59,10 +59,11 @@
       curve.move(point(x(a), 74)), curve.cubic(point(x(a), h), point(x(b), h), point(x(b), 74))))
     disc(x(a), 74, 3.35, blue)
     mark(x(b), 74, 3, rust)
-    note(x(a), 87, str(a), color: blue, width: 15, size: 10pt)
-    note(x(b), 87, str(b), color: rust, width: 15, size: 10pt)
+    note(x(a), 87, str(a), color: blue, width: 11, size: 9.5pt)
+    note(x(b), 87, str(b), color: rust, width: 11, size: 9.5pt)
   }
-  note(x(q), 88, $q=10$, color: muted, width: 28, size: 8.5pt)
+  note(x(q), 87, str(q), color: muted, width: 11, size: 8.5pt)
+  note(x(q), 6, $q$, width: 14, color: muted)
   note(32, 11, [Original], width: 53, color: blue)
   note(204, 11, [Reflected], width: 56, color: rust)
 })
@@ -94,7 +95,7 @@
 })
 
 #let affected() = panel(236, 75, () => {
-  let mask = (2, 5, 8, 9)
+  let mask = prefix
   note(17, 12, $x$, width: 28)
   note(17, 32, $10-x$, width: 32)
   note(17, 58, [Lost], width: 33)

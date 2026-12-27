@@ -1,8 +1,10 @@
-# Which changes preserve a logarithmic representation limit?
+# Which changes preserve logarithmic representation limits?
 
 [Paper (PDF)](paper/erdos-66.pdf) · [Typst source](paper/erdos-66.typ) · [Lean statements](Challenge.lean) · [Proofs](Solution.lean) · [Palomar metadata](formalization.yaml)
 
-For a set $A$ of nonnegative integers, let $r_A(n)$ count ordered pairs in $A^2$ with sum $n$. Thus $(2,5)$ and $(5,2)$ count separately, and $(3,3)$ counts once. Write $L(A)=c$ if $r_A(n)/\log n$ tends to the finite real number $c$ as $n$ runs through all sufficiently large integers. The logarithm is natural.
+For a set $A$ of nonnegative integers, let $r_A(n)$ count ordered pairs in $A^2$ with sum $n$. For example, $\{2,5,8,9\}$ represents 10 in three ways: $2+8$, $8+2$ and $5+5$. Removing 2 loses two representations. Removing 9 loses none because its partner 1 is missing.
+
+Write $L(A)=c$ when $r_A(n)/\log n$ tends to a finite real number $c$ along all integers, using the natural logarithm. [Erdős Problem 66](https://www.erdosproblems.com/66) asks whether a nonzero limit is possible. The [Lean proof](Solution.lean) gives every $c>0$, including 1. Our main question is which changes preserve such limits, including zero.
 
 Adding or removing one integer changes the count at each $n$ by at most two. Finitely many changes therefore preserve the limit. We prove that a set $S$ of positions allows arbitrary changes without affecting any existing finite limit, for any $A$, if and only if
 
@@ -18,7 +20,7 @@ $$
 \max_{L(R)=0}\limsup_{n\to\infty}\frac{r_{R\cup S}(n)}{\log n}=2\sigma.
 $$
 
-For each $x\in S\cap[0,q]$, put its partner $2q-x$ in $R$. Both orders of the pair represent $2q$ in the union. Only $(q,q)$ can be counted twice, giving at least $2s(q)-1$ representations. Choose $q$ along a sequence realizing $\sigma$ and space the reflected blocks far enough apart to keep $L(R)=0$. Section 2 of the [paper](paper/erdos-66.pdf) proves the bound and its attainment on one page.
+Reflect $\{2,5,8,9\}$ about 10 to get $\{18,15,12,11\}$. Neither set represents 20 on its own. Together they give eight ordered pairs. In general, for each $x\in S\cap[0,q]$ put its partner $2q-x$ in $R$. The two orders coincide only at $(q,q)$, so the union gives at least $2s(q)-1$ representations of $2q$. Section 2 of the [paper](paper/erdos-66.pdf) shows how to repeat this at infinitely many sums while keeping $L(R)=0$.
 
 ## What the eleven statements say
 
@@ -66,7 +68,7 @@ lake comparator --config comparator.json
 
 `Challenge.lean` contains eleven intentional statement holes. The proofs use only `propext`, `Classical.choice` and `Quot.sound`.
 
-The local commands cover Lean and NanoDa. **con-ron runs in the hosted [Palomar workflow](.github/workflows/palomar.yml).** The Lean sources are unchanged from [e1a53856651699bf5e5678791ec5bf50baba43ee](https://github.com/cetagostini/erdos-66-lean/commit/e1a53856651699bf5e5678791ec5bf50baba43ee). All eleven statements passed [preflight 52021112185](https://github.com/cetagostini/erdos-66-lean/actions/runs/52021112185) there. The [report](https://github.com/cetagostini/erdos-66-lean/releases/download/v1.3.0/mechanical-report.json) records 82,300 declarations accepted by con-ron. Preflight is not [registration](https://submit.palomar-registry.org/).
+The local commands cover Lean and NanoDa. The hosted [Palomar workflow](.github/workflows/palomar.yml) also runs con-ron. The Lean sources are unchanged from [e1a53856651699bf5e5678791ec5bf50baba43ee](https://github.com/cetagostini/erdos-66-lean/commit/e1a53856651699bf5e5678791ec5bf50baba43ee). All eleven statements passed [preflight 52021112185](https://github.com/cetagostini/erdos-66-lean/actions/runs/52021112185) there. The [report](https://github.com/cetagostini/erdos-66-lean/releases/download/v1.3.0/mechanical-report.json) records 82,300 declarations accepted by con-ron. Preflight is not [registration](https://submit.palomar-registry.org/).
 
 To regenerate the PDF with Python 3 and Typst 0.15.1, run `python3 paper/build.py`. [The figures](paper/figures.typ) compute their counts from the examples. Appendix A maps the construction to Lean declarations. Appendix B gives the endpoint estimates and reproduction commands. Appendix C treats one fixed positive limit. The embedded `erdos-66-lean.zip` contains all Lean files, the workflow, pinned build inputs, licences and paper sources. Extract it with `pdfdetach -saveall paper/erdos-66.pdf`.
 
@@ -81,6 +83,8 @@ The formal comparison covers the eleven statements in §6. It does not verify th
 [Chengyi Fang (MathLab), Theorem 1](https://doi.org/10.5281/zenodo.25121854) already proves that every positive limit occurs; see [Palomar entry 000045, v1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-14-000045&version=1). The positive-limit proof here uses [Fang's Lean release](https://github.com/F1Justin/MathLab/tree/f0f9d9b8d42bcefc034d34df5224a9cdb61180e1/papers/editions/erdos-66-limit/lean) for the grid, sampling and estimates for nearby and distant stages. The 105 Lean files marked “Adapted from MathLab” contain 13,045 of 39,475 lines across 142 Lean files (33%). These are whole-file counts, including comments and local edits, not a count of verbatim lines. `PrescribedLimit.lean` also adapts parts of Fang's `Compact.lean` and `FullTail.lean`.
 
 Both digit constructions use sixteen planes, stored parabola indices, layered-norm coloring and prefix-dependent translations. Our 48-place variant gives each class place a filler instead of using a separate buffer. One carry calculation works at all places. The bound of $2^{96}$ fixes only the first label, so it bounds an entire row. Applied to one cell it is weaker than Fang's $2^{16}$ with both labels fixed. The finite-digit proposition is an internal step, not a separate Challenge claim.
+
+On [11 December 2026](https://github.com/1337isnot1337/solved-conjectures/issues/1382#issuecomment-7638780567), [Cinna Davis](https://itsdavis.com/solved-conjectures/results/erdos-66-logarithmic-bases/) posted a [written argument](https://github.com/1337isnot1337/solved-conjectures/blob/66062219faab4da8203f4a34f30746acde3b7f36/research/erdos-66-logarithmic-bases/limit/README.md) for every $c>0$ with an extra conclusion: two sets can both have limit $c$ while satisfying $r_A(n)\le c\log n\le r_B(n)$ for all sufficiently large $n$. The [later Lean proof](https://github.com/1337isnot1337/solved-conjectures/blob/6b9cd46b58c84d019b783ef72df67df69a0c9279/lean/Conjectures/LogBasisOneSided.lean) uses [Fang's formalization and nested samples](https://itsdavis.com/solved-conjectures/docs/verification/shared-lean-20261218/#logbasisonesided). The one-sided bounds are Davis's result, not among our eleven claims.
 
 [Fang's archived citation](https://zenodo.org/records/25121854/files/README.md) reports [JenW1N's Lean verification](https://conjectures.io/results/dd63ba31-a22e-425a-a036-5f8318fd39ee) of the nonzero-limit question on 11 December 2026 UTC. The [archived task statement](https://github.com/conjectures-io/conjectures-tasks/blob/f5dab9b843c460bf946e0ec7b0e6ad2f2f739eb8/versions/fc-v2-erdos66-erdos-66-ece5b4c68f03624e4828ac43-formalized/source-metadata.json) and [Plasma AI's dated account](https://github.com/plasma-ai/erdos/blob/14395a4a7365b2a9884b34bd8436f879cf6b9974/wiki/problems/additive_bases/E0066/claims/2026_12_11_jenw1n.md) identify the target and the reported check. We have no copy of the original verifier report or proof.
 
