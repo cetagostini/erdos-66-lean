@@ -42,6 +42,18 @@ sources:
       §§5–8. Fang's Lean proof uses his Appendix A instead (pp. 20–21).
       Our Appendix C explains the change of cell bound and the extra tests.
       Neither the mixed-count lemma nor Proposition 5 is formalized here.
+  - title: "Erdős’s logarithmic representation problem"
+    authors: [Cinna Davis]
+    id: "https://github.com/1337isnot1337/solved-conjectures/blob/66062219faab4da8203f4a34f30746acde3b7f36/research/erdos-66-logarithmic-bases/limit/README.md"
+    type: manuscript
+    location: "Theorem and finish.md, §5, 11 December 2026"
+    relationship: background
+    note: >-
+      Davis posted the written argument on 11 December 2026
+      (https://github.com/1337isnot1337/solved-conjectures/issues/1382#issuecomment-7638780567).
+      For each c > 0 two sets of limit c can satisfy r_A(n) ≤ c log n ≤ r_B(n)
+      for all sufficiently large n. See the project page at
+      https://itsdavis.com/solved-conjectures/results/erdos-66-logarithmic-bases/
   - title: Problems and results in additive number theory
     authors: [Paul Erdős]
     contributors:
@@ -212,7 +224,12 @@ related_formalizations:
       Neither is a copy of the verifier report or proof.
   - id: "https://itsdavis.com/solved-conjectures/docs/verification/shared-lean-20261218/#logbasisonesided"
     relationship: other
-    note: Davis's Lean development ports Fang and adds eventual one-sided approach to the prescribed limit.
+    note: >-
+      Cinna Davis's later Lean development builds on Fang's formalization
+      and uses nested samples to prove the eventual one-sided bounds.
+      See LogBasis.one_sided at
+      https://github.com/1337isnot1337/solved-conjectures/blob/6b9cd46b58c84d019b783ef72df67df69a0c9279/lean/Conjectures/LogBasisOneSided.lean
+      These bounds are not part of this submission.
   - id: "https://github.com/lefttosolve2/open-math-agents/pull/294658"
     relationship: other
     note: Another credited port of Fang's positive-limit result, not a separate proof.

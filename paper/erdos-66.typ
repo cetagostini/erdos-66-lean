@@ -1,5 +1,5 @@
 #import "figures.typ" as plots
-#let title = [Sharp stability of logarithmic representation limits]
+#let title = [Which changes preserve logarithmic representation limits?]
 #let disclosure = [AI-generated mathematics and exposition; formal proofs checked in Lean 4.]
 #let lead = "Carlos Trujillo"
 #let repo = "https://github.com/cetagostini/erdos-66-lean"
@@ -26,7 +26,7 @@
   header: running(title), footer: align(center, text(9pt, context counter(page).display())))
 #set columns(gutter: 19pt)
 #set text(font: "Libertinus Serif", size: 11pt, lang: "en")
-#set par(justify: true, leading: 0.62em, spacing: 0.92em)
+#set par(justify: true, leading: 0.59em, spacing: 0.8em)
 #set heading(numbering: "1.1.")
 #show heading: set text(font: "Libertinus Serif", fill: ink, size: 13.5pt, weight: "bold")
 #show heading: set block(above: 16pt, below: 10pt, sticky: true)
@@ -43,9 +43,9 @@
 
 #place(top + center, float: true, scope: "parent", clearance: 12pt)[
   #align(center)[
-    #text(size: 20pt, weight: "bold")[#title]
+    #text(size: 18.5pt, weight: "bold")[#title]
     #v(3pt)
-    #text(size: 12.2pt, style: "italic")[Erdős Problem 66 and a formalization in Lean 4]
+    #text(size: 12.2pt, style: "italic")[A sharp criterion for ordered sums in Erdős Problem 66]
     #v(4pt)
     #text(size: 10.6pt, fill: ink)[#disclosure]
     #v(2pt)
@@ -55,7 +55,7 @@
   #block(inset: (x: 13pt))[
     #set align(left)
     #set text(size: 10.5pt)
-    *Abstract.* For $A ⊆ ℕ$ let $r_(A)(n)$ count ordered pairs in $A^2$ with sum $n$. Arbitrary changes on $S$ preserve every finite limit of $r_(A)(n) \/ log n$ exactly when $s(n)=|S ∩ [0,n]|=o(log n)$. It suffices to test whether adjoining $S$ preserves the limit zero. If $S$ itself has limit zero, the largest upper limit attainable by adjoining $S$ to a set of limit zero is twice the upper limit of $s(n) \/ log n$. Together with Chengyi Fang's prescribed-limit theorem, the criterion gives continuum many sets for each limit $c≥0$, even after fixing arbitrary binary words at specified positions. Lean 4 verifies the sharp bound, its attainment, the criterion and this consequence.
+    *Abstract.* For $A⊆ℕ$ let $r_(A)(n)$ count ordered pairs in $A^2$ with sum $n$. Arbitrary changes to $A$ at positions in $S$ preserve every finite limit of $r_(A)(n) \/ log n$ exactly when #box[$|S∩[0,n]|=o(log n)$]. It suffices to test whether adjoining $S$ preserves the limit zero. If $S$ itself has limit zero, we use reflection to attain the largest possible increase from zero: twice the upper limit of $|S∩[0,n]| \/ log n$. Together with Fang's existence theorem, the criterion gives continuum many sets for every limit $c≥0$. Lean 4 verifies these results.
   ]
   #v(5pt)
   #line(length: 100%, stroke: rule)
@@ -63,14 +63,15 @@
 
 = Introduction
 
-Which positions in a set of integers can we change without disturbing its representation limit? For $A ⊆ ℕ={0,1,2,…}$ put
+The set ${2,5,8,9}$ represents $10$ in three ways:
+$ 2+8, quad 8+2, quad 5+5. $
+Removing $2$ costs two representations. Removing $9$ costs none, since its partner $1$ is missing. In general, for $A⊆ℕ={0,1,2,…}$ write
 $ r_(A)(n) = |{(x,y)∈A^2 : x+y=n}|. $
-#block[
-  #set par(justify: false)
-  In ${2,5,8}^2$ three pairs sum to $10$: $(2,8)$, $(8,2)$ and $(5,5)$. Write $L(A)=c$ if $r_(A)(n) \/ log n → c∈ℝ$ along _all_ integers $n≥2$. We use natural logarithms.
-]
+A _basis_ represents every sufficiently large integer. Erdős asked how regularly it could do so. Write
+$ L(A)=c quad "if" quad frac(r_(A)(n),log n) → c∈ℝ $
+along _all_ integers $n≥2$, with natural logarithms. Can this limit be nonzero #bib(1)? Can it equal one #bib(2)? Both answers are yes.
 
-One change affects at most two pairs per sum. Can we make many changes affect the same sum, infinitely often, while keeping the original count small?
+We ask how much freedom such a limit leaves. Changing membership at $x$ affects at most two pairs at any sum $n$, since the partner must be $n-x$. Finitely many changes therefore preserve the limit. Which infinite sets of positions allow the same freedom, whatever the starting set?
 
 *Theorem 1.* Let $S⊆ℕ$, $s(n)=|S∩[0,n]|$ and
 $ σ=limsup_(n→∞) frac(s(n),log n) ∈ [0,∞]. $
@@ -79,30 +80,26 @@ $ limsup_(n→∞) frac(|r_(A)(n)-r_(B)(n)|, log n) ≤ 2σ. $
 (b) If $L(S)=0$, some $R$ with $L(R)=0$ satisfies
 $ limsup_(n→∞) frac(r_(R∪S)(n), log n) = 2σ. $
 
-For $σ=∞$, (b) asserts growth without bound along a subsequence, not convergence to infinity.
-
-Thus $s(n)=o(log n)$ is the exact condition for preserving every finite limit. If $σ>0$, adjoining $S$ spoils the zero limit of either $∅$ or the set $R$ in (b).
-
-== Erdős's question and previous work
-
-In Erdős's independent random model #bib(1), the ratio almost surely tends to a positive constant outside a set of sums of density zero, but almost surely fails to converge along all integers. Could _any_ set give a nonzero limit without exceptions? Erdős later asked for limit one #bib(2).
+Part (a) gives stability if $s(n)=o(log n)$. Otherwise adding $S$ spoils the zero limit of $∅$ or of the set $R$ in (b). When $σ=∞$, the ratio in (b) is unbounded along a subsequence.
 
 #colbreak()
-For each fixed $h≥2$, Erdős and Tetali #bib(6) proved two-sided logarithmic bounds for the count of strictly increasing $h$-tuples of summands.
+== From existence to stability
 
-For $c>0$, Erdős and Sárközy #bib(7) ruled out root-mean-square error $o(sqrt(log N))$ about $c log n$ over $n≤N$. Horváth #bib(8) proved
+Erdős's independent random model #bib(1) almost surely gives a positive limit outside a set of density zero but no limit along the full sequence.
+
+For each fixed $h≥2$, Erdős and Tetali #bib(6) constructed a set where the number of strictly increasing $h$-tuples with sum $n$ lies between positive multiples of $log n$ for large $n$. For two summands and $c>0$, Erdős and Sárközy #bib(7) ruled out root-mean-square error $o(sqrt(log N))$ about $c log n$ over $n≤N$. Horváth #bib(8) proved
 $ limsup_(n→∞) frac(|r_(A)(n)-c log n|,sqrt(c log n)) ≥ 1. $
-Both results leave room for error $o(log n)$.
+A square-root error is still $o(log n)$.
 
-Fang #bib(3) proved that every $c>0$ occurs. For #box[$0<c<1$] his sets are _bases_: they represent all large integers. Their limit contradicts Táfula's Conjecture 1.6 #bib(9), which predicts a normalized upper limit of at least one for every basis in this two-summand case. Astronage #bib(10) gave a basis with limit zero.
+On 11 December 2026 Cinna Davis #bib(19) posted a written argument for every $c>0$, with a choice of side: there are sets $A,B$ of limit $c$ such that eventually
+$ r_(A)(n) ≤ c log n ≤ r_(B)(n). $
+Davis's later Lean proof builds on Chengyi Fang's formalization #bib(3). Fang reports JenW1N's Lean verification of the nonzero-limit statement on 11 December #bib(11). Epoch AI #bib(12) gave proofs for $c=1\/4$ and $c=1$.
 
-Fang reports JenW1N's Lean verification of the nonzero-limit statement on 11 December 2026 #bib(11). Epoch AI #bib(12) gave proofs for $1\/4$ and $1$. We claim no priority.
+Fang's theorem gives every $c>0$. For $0<c<1$ his sets are bases and so contradict Táfula's Conjecture 1.6 #bib(9), which predicts an upper limit of at least one for every basis in this case. Astronage #bib(10) gave a basis with limit zero.
 
-*Deleting from a basis.* Erdős and Nathanson #bib(15) constructed a basis that survives every finite deletion but no infinite one. If the count tends to infinity, some infinite deletion preserves that divergence #bib(16).
+*Deleting from a basis.* Erdős and Nathanson constructed a basis that survives every finite deletion but no infinite one #bib(15). If $r_(A)(n)→∞$, some infinite deletion preserves divergence #bib(16).
 
-They also proved that if the count of pairs $x≤y$ eventually exceeds $a log n$ for some $a>1\/log(4\/3)$, the set contains a minimal basis, one with no proper subbasis #bib(17). Larsen and Larsen #bib(18) showed this fails for some small $a>0$. We fix the positions rather than the basis and ask about preserving a limit.
-
-*Code reuse.* We adapt #link(mathlab)[Fang's Lean code] for existence, not for Theorem 1. The MathLab notice marks 105 of 142 Lean files: 13,045 of 39,475 lines (33%), including edits. Parts of `PrescribedLimit.lean` also come from Fang.
+They also proved that an eventual count above $a log n$ for pairs $x≤y$, with $a>1\/log(4\/3)$, guarantees a minimal subbasis, one with no proper subbasis #bib(17). Larsen and Larsen #bib(18) showed this fails for some small $a>0$. Here we fix the positions first and ask which changes preserve the limit for every starting set.
 
 #pagebreak(weak: true)
 = Proof of stability
@@ -113,58 +110,62 @@ They also proved that if the count of pairs $x≤y$ eventually exceeds $a log n$
 $ |r_(A)(n)-r_(B)(n)| ≤ 2s(n)-r_(S)(n). $
 Equality holds for $A=ℕ$ and $B=ℕ∖S$ at every $n$.
 
-_Proof._ In the list $(x,n-x)$, $0≤x≤n$, a pair can change only if its first or second entry lies in $S$. Each condition picks out $s(n)$ pairs. The overlap consists of the $r_(S)(n)$ pairs in $S^2$. Deleting $S$ from $ℕ$ loses exactly this union of lists.#square
+_Proof._ List all pairs $(x,n-x)$ for $0≤x≤n$. Mark an entry if it belongs to $S$. Only pairs with a mark can change. There are $s(n)$ marks in each row, and $r_(S)(n)$ columns have two marks. Subtracting these columns once gives the bound. Deleting $S$ from $ℕ$ loses every marked column.#square
 
 #figure(
   plots.affected(),
   alt: "The eleven pairs summing to ten are columns. The marked entries are 2, 5, 8 and 9. Removing them loses the columns starting at 1, 2, 5, 8 and 9.",
-  caption: [Delete $S={2,5,8,9}$ at sum $10$. Three columns have both entries marked, so $2·4-3=5$ pairs disappear.],
+  caption: [Delete $S={2,5,8,9}$ from $ℕ$. This time $9$ has a partner: both $(1,9)$ and $(9,1)$ disappear. In all we lose $2·4-3=5$ pairs at sum $10$.],
 ) <deletion>
 
-Divide by $log n$ and take upper limits to get (a). Epoch's incidence identity #bib(5) gives the finite equality case. Fang #bib(4), Corollary 8.5, counts affected pairs in aggregate for a different repair problem.
+Divide by $log n$, drop the nonpositive term and take upper limits to get Theorem 1(a). Epoch's incidence identity #bib(5) gives the equality case of Lemma 2. Fang #bib(4), Corollary 8.5, counts affected pairs in aggregate.
 
-The equality case starts from $ℕ$, where the quotient tends to infinity. For (b) we need a starting set with limit zero.
+== Giving every summand a partner
 
-== Reflecting a prefix
+The equality case starts from $ℕ$, whose count is $n+1$. Part (b) asks us to start from a set of limit zero. We can afford to supply every missing partner if we do so only at widely separated sums.
 
-Assume $L(S)=0$. If $σ=0$, take $R=∅$. Otherwise, for each chosen $q$ give every $x∈S∩[0,q]$ a partner at the same sum $2q$. Put
+Assume $L(S)=0$. If $σ=0$, take $R=∅$. Otherwise reflect the part of $S$ up to $q$ about $q$:
 $ F(q)={2q-x:x∈S, x≤q}⊆[q,2q]. $
 
 #figure(
   plots.reflection(),
-  alt: "Reflecting 1, 4 and 8 about 10 gives 19, 16 and 12. Each arc joins a pair with sum 20.",
-  caption: [Three original points and their reflections give six ordered pairs. A point at $q$ would add just one.],
+  alt: "Reflecting 2, 5, 8 and 9 about 10 gives 18, 15, 12 and 11. Each arc joins a pair with sum 20.",
+  caption: [Neither side alone represents $20$. Together the two sides give four pairs in both orders, hence eight representations.],
 ) <reflection>
 
-#colbreak()
-*Separating the blocks.* We have
-$ M(q) := max_(0≤m≤4q) r_(S)(m) = o(log q). $
-Indeed, given $ε>0$, all sufficiently large $m≤4q$ have $r_(S)(m)≤ε log(4q)$. The finitely many smaller counts stay bounded as $q$ grows.
+Each $x∈S∩[0,q]$ now gives $(x,2q-x)$ and its reverse. Only $(q,q)$ can appear in both lists. Thus any $R$ containing $F(q)$ satisfies
+$ r_(R∪S)(2q) ≥ 2s(q)-1. $
 
-Start with $q_0=4$. From a sequence along which $s(q) \/ log q → σ$, choose increasing $q_k$ so far apart that for each $k≥1$,
+#colbreak()
+*Keeping the count small inside $R$.* Reflecting both entries sends distinct pairs of $F(q)$ with sum $n$ to distinct pairs of $S$ with sum $4q-n$. Since $L(S)=0$,
+$ M(q) := max_(0≤m≤4q) r_(S)(m) = o(log q). $
+Indeed, given $ε>0$, all sufficiently large $m≤4q$ have $r_(S)(m)≤ε log(4q)$. The remaining finitely many counts stay bounded.
+
+Pairs between blocks require a different precaution. Once the earlier blocks are fixed, we can make their total size negligible compared with the logarithm of the next starting point.
+
+Set $q_0=4$. From a sequence with $s(q) \/ log q → σ$ choose increasing $q_k$ so that for $k≥1$,
 $ 2(2q_(k-1)+1) ≤ frac(log q_k,k), quad M(q_k) ≤ frac(log q_k,k). $
-The left side of the first inequality is fixed before we choose $q_k$. The estimate on $M$ gives the second. We impose neither condition on the seed $q_0$. Put
+We can always do this: $q_(k-1)$ is already fixed and $M(q) \/ log q→0$. Put
 $ R=union.big_(k≥0) F(q_k). $
 
 #figure(
   plots.blocks(),
   alt: "S consists of all powers of two. Three reflected blocks on a broken base-two log axis each span one unit. At the right ends the guaranteed ratios for the union approach two over log two.",
-  caption: [Take $S={2^j:j≥0}$ and $q_k=2^(m_k)$. The strips show $R$ for $m_k=2,32,2^36$; breaks omit the gaps. Marks near the right ends merge. Bars give lower bounds for $r_(R∪S)(2q_k) \/ log(2q_k)$, not for $R$ alone.],
+  caption: [For powers of two, the strips show the first three blocks of $R$ at $q_k=2^(m_k)$, with $m_k=2,32,2^36$. Breaks omit gaps. The bars bound $r_(R∪S)(2q_k) \/ log(2q_k)$ from below.],
 ) <blocks>
 
-*Why $L(R)=0$.* Let $q_k≤n<q_(k+1)$, $k≥1$. No later block contributes. A pair meeting an earlier block has an entry at most $2q_(k-1)$, so there are at most #box[$2(2q_(k-1)+1)$] such pairs.
-
-Reflecting both entries of a pair in $F(q_k)^2$ gives a pair in $S^2$ with sum $4q_k-n$. If $n>4q_k$ there is no such pair. Thus
+Let $q_k≤n<q_(k+1)$, $k≥1$. No later block contributes. A pair meeting an earlier block has an entry at most $2q_(k-1)$, giving at most $2(2q_(k-1)+1)$ pairs. Within $F(q_k)$ there are at most $M(q_k)$ pairs by reflection, and none if $n>4q_k$. Thus
 $ r_(R)(n) ≤ 2(2q_(k-1)+1)+M(q_k) ≤ (2\/k) log n. $
+This proves $L(R)=0$.
 
-*Why the union attains the bound.* For $q=q_k$ each $x∈S∩[0,q]$ gives $(x,2q-x)$ and its reverse. The lists meet only at $(q,q)$, so
-$ r_(R∪S)(2q_k) ≥ 2s(q_k)-1. $
-Since $log(2q_k) \/ log q_k → 1$, the upper limit is at least $2σ$, even for $σ=∞$. Apply (a) to $R$ and $R∪S$ for the reverse inequality.#square
+*The count in the union.* At the chosen sums,
+$ frac(r_(R∪S)(2q_k),log(2q_k)) ≥ frac(2s(q_k)-1, log q_k+log 2) → 2σ. $
+The lower bound also works for $σ=∞$. Part (a) applied to $R$ and $R∪S$ gives the reverse bound on the upper limit, proving (b).#square
 
 #pagebreak(weak: true)
 = Consequences
 
-== Which changes are safe?
+== Why testing at zero suffices
 
 *Corollary 3.* The following are equivalent:
 #enum(numbering: "(i)", spacing: 4pt,
@@ -175,7 +176,9 @@ Since $log(2q_k) \/ log q_k → 1$, the upper limit is at least $2σ$, even for 
 
 _Proof._ Theorem 1(a) gives (i) $⇒$ (ii). Take $B=A∪S$ for (iii). Conversely, (iii) applied to $∅$ gives $L(S)=0$. Applied to the $R$ of Theorem 1(b), it forces $2σ=0$, which gives (i).#square
 
-*Example.* Compare ${2^j:j≥0}$ and ${2^(j^2):j≥0}$. Up to $n$ their sizes are $m+1$ and $floor(sqrt(m))+1$, where $m=floor(log_2 n)$. Only the second set allows arbitrary changes.
+*Two sets of powers.* Take $S={2^j:j≥0}$. Binary expansion gives $r_(S)(n)≤2$, so adding $S$ to the empty set looks harmless. But (iii) tests _every_ starting set of limit zero.
+
+Up to $n$, there are $m+1$ powers of two and only $floor(sqrt(m))+1$ with a square exponent, where $m=floor(log_2 n)$. Only the second count is $o(log n)$.
 
 #figure(
   plots.prefixes(),
@@ -183,76 +186,73 @@ _Proof._ Theorem 1(a) gives (i) $⇒$ (ii). Take $B=A∪S$ for (iii). Conversely
   caption: [Prefix counts divided by $log n$ at $n=2^m$. Both sets have representation limit zero.],
 ) <prefixes>
 
-For the powers of two, binary expansion gives $r_(S)(n)≤2$. Testing just the empty set would miss the failure of (iii). The largest upper limit in Theorem 1(b) is $2 \/ log 2 ≈ 2.88539$. At $q=2^5000$, one reflected block already gives
+For all powers of two, Theorem 1(b) gives a largest upper limit of $2 \/ log 2 ≈ 2.88539$. At $q=2^5000$ the lower bound from a single block is already
 $ frac(2·5001-1,5001 log 2) ≈ 2.88510. $
 
-*An infinite upper limit.* Let $S$ consist of sums of two distinct powers of two. There are $m(m-1)\/2$ below $2^m$, so $σ=∞$. Yet $r_(S)(n)≤6$, with equality at $15$.
+*An infinite upper limit.* Take for $S$ the integers with exactly two ones in binary. There are $m(m-1)\/2$ below $2^m$, so $σ=∞$. Yet $r_(S)(n)≤6$.
 
-Each summand has two ones in binary. Four ones in $n$ give six choices for the first summand. With three, choose the carry and order the other two. With fewer, unequal summands share a power $a$ and the carry $2a$ must match another power. Thus the pair is $(3a,a+b)$ up to order, with $4a+b=n$. The two powers $4a,b$ are unique up to order. This gives at most four pairs, plus at most one diagonal pair. Thus $L(S)=0$.
+Adding two members starts with four powers of two. Each carry replaces two equal powers by one. If $n$ has four ones, choose two for the first summand in six ways. At $15$ these are $3+12$, $5+10$, $6+9$ and their reverses. With three ones, choose which came from the carry and order the other two.
 
-== Prescribing membership
-
-If $L(A)=c$ and $S$ satisfies (i), replace $A∩S$ by any subset of $S$. The limit stays $c$, even if membership at zero changes.
+With fewer ones, unequal summands must share a power $a$. Its carry $2a$ must match another power. The pair is then $(3a,a+b)$ up to order, so $n=4a+b$. Binary expansion determines the two powers $4a,b$ up to order, even when equal. This gives at most four ordered pairs plus a possible diagonal. Thus $L(S)=0$, yet the union in (b) has unbounded ratio.
 
 #colbreak()
+== Prescribing membership
+
+Read membership as a string of bits. Writing `0`, `11`, `000`, `1111`, and so on far apart forces arbitrarily long gaps and runs of members without changing the limit.
 
 *Corollary 4.* Fix $c≥0$. For each $k≥0$ choose a binary word of length $k+1$. Continuum many sets omitting zero have limit $c$ and display every chosen word starting at $b_k=2^((k+1)^3)$.
 
-_Proof._ Start with the empty set if $c=0$. For $c>0$ use Fang's theorem #bib(3), also proved in this Lean project. Put the word in $[b_k,b_k+k]$ and reserve $3b_k$ for a separate bit. Since
-$ b_k+k < 3b_k < b_(k+1), $
-the two instructions never compete. Indeed, $b_k>k$ and $b_(k+1)≥128b_k$.
+_Proof._ Start with $∅$ if $c=0$. For $c>0$ use Fang's theorem #bib(3), also proved here in Lean. Put the word in $[b_k,b_k+k]$ and reserve $3b_k$ for one extra bit. Since $b_k>k$ and $b_(k+1)≥128b_k$, the positions are disjoint:
+$ b_k+k < 3b_k < b_(k+1). $
 
 For $b_k≤n<b_(k+1)$ the total number of reserved positions up to $n$ is at most
 $ sum_(j=0)^k (j+2) = (k+1)(k+4)\/2, $
 whereas $log n≥(k+1)^3 log 2$. Corollary 3 applies. For each $T⊆ℕ$ put $3b_k$ in the set exactly when $k∈T$. Reading these bits recovers $T$, and there are only continuum many subsets of $ℕ$.#square
 
-For example, alternating all-one and all-zero words gives arbitrarily long runs of members and gaps.
-
-The positive case depends on the existence proof. Fang claims no independent human check of that proof.
+Fang reports no independent human check of the positive-limit proof.
 
 = A conditional extension
 
-Can we replace zero in Corollary 3(iii) by a single positive limit?
+Can we test just the limit $c=1$? We must still vary $A$: if $S=A$, adjoining $S$ changes nothing, yet deleting it leaves the empty set.
 
 *Proposition 5.* Assume Fang's sampling estimates #bib(3), §§5–8, with the digits of Proposition~6. Fix $c>0$. Then $L(A∪S)=c$ for _every_ $A$ with $L(A)=c$ if and only if $s(n)=o(log n)$. For $L(S)=0$ we have
 $ max_(L(A)=c) limsup_(n→∞) frac(r_(A∪S)(n),log n) = c+2σ. $
 
-We need a starting set of limit $c$ that makes very few pairs with the reflected blocks. Existence alone gives no such control. Appendix C adds tests to the choice of digits to obtain it.
+We need a basis of limit $c$ that forms very few pairs with the reflected blocks. Such mixed pairs caused the spikes in §2. Lemma 7 in Appendix C controls them here.
 
-Fang's Lean proof follows his Appendix A. It does not cover the almost-sure sampling estimates we use from his main text #bib(3), pp. 20–21. Our Lean proof supplies the digits, but neither Lemma 7 nor Proposition 5 has been formalized here.
-
-Testing just one set would not suffice. Take $S=A$ with $L(A)=c>0$. Adjoining $S$ changes nothing, yet deleting it leaves the empty set.
+Fang's Lean proof follows his Appendix A, not the almost-sure estimates in his main text #bib(3), pp. 20–21. Proposition 5 and Lemma 7 are outside our formal proof. Neither is needed for Problem 66.
 
 #pagebreak(weak: true)
-= Existence, in brief
+= A basis for each positive limit
 
-For $c>0$, why expect the logarithm at all? Replace the indicator of a set by the weight
+For $c>0$ we need _one_ set $A$ such that
+$ r_(A)(n)=c log n + o(log n). $
+The case $c=1$ answers Erdős's question. We outline the existence proof here. Appendix A gives the finite estimates and their Lean declarations.
+
+== How often to choose an integer
+
+There are $n+1$ possible ordered pairs at sum $n$. If both entries are of size comparable to $n$, choosing each with probability about $sqrt(log n \/ n)$ suggests a count of order $log n$. To get the constant right, replace the indicator of the set by a weight:
 $ w(x)=sqrt((c log(x+2))/(π x)) quad (x≥1), quad w(0)=0. $
-In the sum $(w∗w)(n)=sum_(x=0)^n w(x)w(n-x)$, both logarithms are close to $log n$ away from the ends. After division by $c log n$ the sum approaches
+In $(w∗w)(n)=sum_(x=0)^n w(x)w(n-x)$ put $t=x\/n$. Away from the ends both logarithms are close to $log n$. After division by $c log n$ the sum approaches
 $ 1/π integral_0^1 (dif t)/sqrt(t(1-t)) = 1. $
-Appendix B controls the two ends. The hard part is to find _one set_ whose counts follow this model for every sufficiently large sum.
+This explains the factor $π$. Appendix B bounds the two ends, where the approximation is not uniform.
 
-== A finite table for many sums
+== Sharing choices across sums
 
-In radix $b$, a pair of digits $x,y$ gives a target $v$ and a carry $e$ by $x+y=v+e b$. Give each allowed digit a label. For fixed $v$, the table records the number of ordered pairs in each cell $(τ(x),τ(y),e)$. Many targets can then use the same table.
+Getting the expected count right still leaves the problem of exceptional sums. Fang #bib(3) groups integers and tosses one coin per group. If two sums use exactly the same pairs of groups, with the same multiplicities, any choice of coins gives them equal counts.
 
-*Proposition 6 (finite digits).* Fix $0<δ<1\/2$. There is a constant $C_δ$ such that for every sufficiently large integer $b$ and any family of at most $(log b)^5$ test sets $E⊆[0,b)$, one can choose $D⊆[0,b)$ and labels $τ:D→[0,b)$ as follows. Here $[0,b)$ denotes the integers from $0$ to $b-1$.
+Consider the units digit. Both $1+2$ and $6+7$ end in $3$, but only the second sends a carry to the next place. Give each allowed digit a label. For each target digit a table counts pairs by their labels and carry. Identical tables let us treat many targets together.
 
-- With $μ=|D|^2 \/ b$, we have $1≤μ≤C_δ$. Each table has total within $δ μ$ of $μ$.
-- There are at most $b^δ$ different tables. Each cell has at most $2^96$ pairs. At most $δ μ$ pairs per table lie in cells with more than one pair.
-- Given $v$, the labels and either incoming carry $h$, the outgoing carry in $x+y+h=v+e b$ is unique whenever a pair exists.
-- All tests satisfy the two bounds in Appendix A.1, which control sums with earlier stages.
+Proposition 6 in Appendix A.1 supplies digits with nearly equal table totals and few distinct tables. It also limits the number of pairs in each cell, so that one pair of labels cannot account for too much of the total.
 
-*From digits to a set.* A digit is a block of consecutive bits. At each stage some blocks must form digits from their respective sets $D$. The remaining bits are free. Fang #bib(3), §§5–8, groups eligible integers by their free bits and the labels of their restricted digits, then tosses one coin per group. The tables limit the number of different counts to control. The tests bound the effect of distant stages.
-
-In Lean, each finite stretch admits a successful choice. Compactness gives one infinite set because each requirement reads only finitely many bits.
+The construction partitions each interval into shorter blocks called columns. Some groups of bits must form allowed digits. The remaining bits are free. Within a column, integers with the same free bits and digit labels share a coin. The estimates give successful choices on every finite stretch. By keeping a subsequence that eventually agrees at each position, we get one set that works for all large sums.
 
 #colbreak()
 = Formal verification and trust
 
 #block[
   #set par(justify: false)
-  Comparator checks that each proof in `Solution.lean` has the type stated in `Challenge.lean`. All eleven names below belong to `Erdos66.Submission`. The counts are ordered. Lean assigns the ratio zero at $n=0,1$, which does not affect the limit.
+  Comparator checks the proofs in `Solution.lean` against the eleven statements in `Challenge.lean`. The names below belong to `Erdos66.Submission`. The counts are ordered. Lean assigns the ratio zero at $n=0,1$, which does not affect the limit.
 ]
 
 #block(above: 9pt, below: 10pt, breakable: false)[
@@ -278,13 +278,15 @@ In Lean, each finite stretch admits a successful choice. Compactness gives one i
   )
 ]
 
-The upper limits take values in the extended nonnegative reals. The comparison allows `propext`, `Classical.choice` and `Quot.sound`. Proposition 6 is an internal step in `attainable`. Proposition 5 and Appendix C are outside the comparison.
+*What the proof uses.* Theorem 1 and Corollary 3 require no existence theorem. For positive limits we adapt #link(mathlab)[Fang's Lean code]. The MathLab notice marks 105 of 142 Lean files: 13,045 of 39,475 lines (33%), including edits. Parts of `PrescribedLimit.lean` also come from Fang.
+
+The comparison allows `propext`, `Classical.choice` and `Quot.sound`. Proposition 6 is a step in `attainable`. Proposition 5 and Appendix C lie outside the comparison.
 
 *Scope of the checks.* The Lean sources are unchanged from #link(repo + "/commit/" + checked)[commit `e1a5385`]. All eleven statements passed #link(preflight)[Palomar preflight 52021112185] there. Lean and NanoDa accepted the solution. The hosted con-ron check accepted 82,300 declarations. Appendix B gives the local commands.
 
-The kernels check the formal proofs against their statements. They do not check the prose, the citations or a claim of novelty. A reader can check Theorem 1 and Corollary 3 without taking any of the digit or sampling estimates on trust.
+The kernels check the formal proofs, not the prose or citations. We claim no priority for Problem 66 or for the criterion.
 
-*Conclusion.* Stability turns on how many positions can change, even when those positions make very few sums among themselves. The reflected blocks supply the missing partners. Their spacing keeps the starting limit zero, and counting both orders gives the factor two.
+*Conclusion.* The powers of two give at most two representations of any integer on their own. With the right partners they give logarithmically many representations at infinitely many sums. This is why the stability test counts the available summands rather than the sums they already make.
 
 #set page(columns: 1)
 = AI use and review
@@ -295,7 +297,7 @@ The kernels check the formal proofs against their statements. They do not check 
 
   In Oh My Pi, Claude Opus 5.5 and 5.6 worked on the schedule. GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra and Claude Opus 5.5 integrated the proofs and ran checks. The #link(repo)[repository] records token usage separately.
   #colbreak()
-  *Review.* Claude Opus 5.6, the AI reviewer identified in the supplied feedback, suggested counting both orders along a sequence attaining $σ$ and placing the code bits at $3b_k$. Its review of v1.3.0 was not independent of those suggestions. GPT-6.3 Astra read pages 1–3 of v1.3.0, revised the paper and checked the typeset revision. GPT-6.2 Sol and Claude Opus 5.5 checked sources.
+  *Review.* The AI reviewer Claude Opus 5.6 suggested counting both orders along a sequence attaining $σ$ and placing the code bits at $3b_k$. Its review of v1.3.0 was not independent of those suggestions. GPT-6.3 Astra read pages 1–3 of v1.3.0, revised the paper and checked the typeset text. GPT-6.2 Sol and Claude Opus 5.5 checked sources.
 
   #lead directed the project and reviewed an earlier draft. No human review of Theorem 1 in its present form, Proposition 5 or Appendix C is documented. We claim no independent human peer review.
 ]
@@ -304,7 +306,7 @@ The kernels check the formal proofs against their statements. They do not check 
 #columns(2, gutter: 19pt)[
   #set text(size: 10.5pt)
   #set par(justify: false, leading: 0.56em)
-  #set enum(numbering: "[1]", spacing: 10pt)
+  #set enum(numbering: "[1]", spacing: 8pt)
   + P. Erdős. #link("https://users.renyi.hu/~p_erdos/1956-17.pdf#page=5")[Problems and results in additive number theory]. _Colloque sur la théorie des nombres_, Bruxelles, 1955 (1956), 127–137, pp. 130–131, (6)–(7).
   + P. Erdős. #link("https://users.renyi.hu/~p_erdos/1980-03.pdf#page=10")[A survey of problems in combinatorial number theory]. _Ann. Discrete Math._ *6* (1980), 89–115, p. 98, (4).
   + C. Fang (MathLab). #link(fang)[Prescribed logarithmic limits for additive representations in Erdős problem 66]. 2026, Theorem 1, Proposition 4, §§4–8 and Appendix A. #link("https://doi.org/10.5281/zenodo.25121854")[doi:10.5281/zenodo.25121854]. #link("https://palomar-registry.org/entry?id=PALOMAR-2026-12-14-000045&version=1")[Palomar 000045, v1].
@@ -325,6 +327,7 @@ The kernels check the formal proofs against their statements. They do not check 
   + P. Erdős and M. B. Nathanson. #link("https://matwbn.icm.edu.pl/ksiazki/aa/aa52/aa5246.pdf#page=4")[Additive bases with many representations]. _Acta Arith._ *52* (1989), 399–406, Theorem 4.
   + P. Erdős and M. B. Nathanson. #link("https://users.renyi.hu/~p_erdos/1979-25.pdf#page=12")[Systems of distinct representatives and minimal bases in additive number theory]. _Lecture Notes in Math._ *751* (1979), 89–107, Theorem 2.
   + D. Larsen and M. Larsen. #link("https://arxiv.org/pdf/2601.18507v1#page=1")[Robust additive bases without minimal subbases]. arXiv:2601.18507v1 (2026), Theorem 1.
+  + C. Davis. #link("https://github.com/1337isnot1337/solved-conjectures/blob/66062219faab4da8203f4a34f30746acde3b7f36/research/erdos-66-logarithmic-bases/limit/README.md")[Erdős's logarithmic representation problem]. #link("https://itsdavis.com/solved-conjectures/results/erdos-66-logarithmic-bases/")[Solved conjectures], #link("https://github.com/1337isnot1337/solved-conjectures/issues/1382#issuecomment-7638780567")[11 December 2026]. See also #link("https://github.com/1337isnot1337/solved-conjectures/blob/6b9cd46b58c84d019b783ef72df67df69a0c9279/lean/Conjectures/LogBasisOneSided.lean")[`LogBasis.one_sided`] and the #link("https://itsdavis.com/solved-conjectures/docs/verification/shared-lean-20261218/#logbasisonesided")[Lean proof credits].
 ]
 
 #pdf.attach("/erdos-66-lean.zip", read("/.lake/paper/erdos-66-lean.zip", encoding: none),
@@ -341,26 +344,46 @@ The kernels check the formal proofs against their statements. They do not check 
 ]
 = Appendix A. From a digit table to a set <appendix>
 
-This is a guide to the proofs in the attachment. Each declaration links to its source. The construction follows Fang #bib(3). We give the exact input to the sampling argument first, then explain how to find it in Lean.
+The proof follows Fang #bib(3). It first chooses digits that make many sums behave alike. It then samples groups of integers, with one coin per group. The links below point to the Lean declarations in the attached sources.
 
-== A.1. Tests against earlier digits
+== A.1. What a digit table records
 
 #grid(columns: (1fr, 236pt), gutter: 15pt, [
-  Let $D_α={x∈D:τ(x)=α}$ and let $N_(b)(E,J;v)$ count ordered pairs in $E×J$ with sum $v$ modulo $b$. Write
-  $ H_b=ceil(exp(frac(log b,(log log b)^2))). $
-  The two bounds of Proposition 6, for every supplied test $E$, target $v$ and label $α$, are
-  $ N_(b)(E,D;v) ≤ C_(δ)(log b)^3 (1+frac(|E|,sqrt(b))), $
-  $ N_(b)(E,D_α;v) ≤ 20(log log b)^2+frac(20|E|,sqrt(b) H_b). $
-  The second bounds how many pairs can depend on one random choice. The table bound $b^δ$ in Proposition 6 is for incoming carry zero and includes both outgoing slices with their multiplicities.
+  *A decimal example.* Label the digits $0,…,4$ low and $5,…,9$ high. To get a final $3$ with no incoming carry, the digits must add to $3$ or $13$. All four pairs summing to $3$ have two low labels. Of the six summing to $13$, four have two high labels. The remaining pairs are $(4,9)$ and $(9,4)$.
+
+  The table has one matrix per outgoing carry. With rows and columns in the order low, high, we get
+  $ M_0=mat(4,0;0,0), quad M_1=mat(0,1;1,4). $
+  The subscripts give the carry to the next place.
 ], [
   #figure(
     plots.carries(),
     alt: "Four decimal digit pairs sum to 3 and six sum to 13. Within each quadrant the outgoing carry is constant at this target.",
-    caption: [With target $3$ and no incoming carry, $(1,2)$ and $(6,7)$ differ by a carry. Recording the half of each digit fixes that carry: sums within one quadrant differ by less than the radix.],
+    caption: [The dashed lines separate low and high digits. Within a quadrant the sums differ by less than ten, so the two labels and the last digit determine the carry.],
   )
 ])
+
+Suppose we keep only low digits for the first summand and only high digits for the second. The top right entries tell us exactly what survives: no pair without a carry, and just $(4,9)$ with a carry. Keeping low digits on both sides would instead give four pairs at once. This concentration is what the construction must avoid.
+
+*General radix.* Write $[0,b)={0,…,b-1}$. Give the allowed digits $D⊆[0,b)$ labels $τ:D→[0,b)$. For a target digit $v$, the table consists of both outgoing carries $e∈{0,1}$. Its cell $(α,β,e)$ counts ordered pairs $(x,y)∈D^2$ with
+$ τ(x)=α, quad τ(y)=β, quad x+y=v+e b. $
+Averaging the table totals over $v$ gives $μ=|D|^2 \/ b$, since each pair contributes to just one target.
+
+*Proposition 6 (finite digits).* Fix $0<δ<1\/2$. There is a constant $C_δ≥1$ such that for every sufficiently large integer $b$ and every family of at most $(log b)^5$ test sets $E⊆[0,b)$, we can choose $D$ and $τ$ satisfying all the following conditions.
+
+- We have $1≤μ≤C_δ$. Each table has total within $δ μ$ of $μ$.
+- There are at most $b^δ$ distinct tables. Each cell has at most $2^96$ pairs. At most $δ μ$ pairs per table lie in cells with more than one pair.
+- For either incoming carry $h∈{0,1}$, the labels and $v$ determine the outgoing carry in $x+y+h=v+e b$ whenever a pair exists.
+- For each test $E$, target $v$ and label $α$ the two bounds below hold. Here $N_b(E,J;v)$ counts ordered pairs in $E×J$ with sum $v$ modulo $b$, $D_α={x∈D:τ(x)=α}$ and $H_b=ceil(exp((log b) \/ (log log b)^2))$.
+
+$ N_(b)(E,D;v) ≤ C_(δ)(log b)^3 (1+frac(|E|,sqrt(b))), quad
+  N_(b)(E,D_α;v) ≤ 20(log log b)^2+frac(20|E|,sqrt(b) H_b). $
+
+The first test limits the number of partners a set of earlier digits can find. The second does so within one label class. Its extra factor $H_b$ in the denominator limits the effect of a single coin.
+
+The decimal example illustrates the definitions but fails the second condition. With all ten digits allowed, $μ=10$. Eight pairs lie in cells of multiplicity four, whereas $δ μ<5$.
 #pointers(decl("Fang/Factory", 18, "Digit.FiniteInput"), decl("Fang/DigitsTileBounds", 34, "Tile.Good"), decl("Oracle/Transfer", 388, "Oracle.finite_digit"))
 
+#pagebreak()
 == A.2. What changes in the finite construction?
 
 Both constructions use sixteen planes, store parabola indices as digits and translate using earlier coordinates #bib(3, 10, 13, 14). Fang puts sixteen class indices first, then a buffer and 32 coordinates. We put the coordinates first and give _every_ place a filler. One carry calculation serves all 48 places. The price is a weaker cell bound, $2^96$ instead of $2^16$.
@@ -379,7 +402,6 @@ differs from $m_i$ by at most $8sqrt(m_i log m_i)+6$. A single ordered class pai
 *Places and carries.* A place of base $a$ stores $r+a j$ with $0≤r<a$ and $0≤j<f$. The period is #box[$Π=(p f)^32 product_(i=1)^16 (m_i f)$]. The filler transition counts sum to between $f-1$ and $f+1$. With the first label fixed there are at most $2^49$ carry patterns and six continuations per plane, giving #box[$2^49·6^16≤2^96$]. This bounds a whole row for one first label. Fang's $2^16$ bounds a cell with both labels fixed.
 #pointers(decl("Digits/Buffers", 1138, "classBufferedBlock48_props"), decl("Digits/Labels", 449, "block48_label_multiplicity"))
 
-#pagebreak()
 == A.3. Repeating the block and refining labels
 
 *Arbitrary radix.* Repeat the period and stop at $b$. A prime in a prescribed progression keeps the number $J_0=floor(b \/ Π)$ of complete copies between two large constants depending only on $δ$. The two carries split the first digit into $[0,v]$ and $(v,b)$. Between them they contain at least $J_0-1$ full periods and meet at most $J_0+2$ full or partial periods. The proof bounds pairs at copy and filler boundaries separately from color collisions. It counts the whole mass in repeated cells, not just the excess over one pair per cell.
@@ -393,6 +415,7 @@ At level $i$ there are $O(product_(j≤i)(2m_j))$ nodes. Put $k_i=ceil(m_i^(3\/4
 *One choice for all tests.* A linear change of coordinates and successive translations give the first bound of A.1. Each translation depends only on the preceding planes, so we can count both endpoints plane by plane. Splitting each label into smaller classes gives the second bound. The proof reserves part of the $b^δ$ allowance for the extra tables this split creates.
 #pointers(decl("Projection/Translations", 951, "weighted_projection_prefix_translation"), decl("Digits/Refinement", 258, "randomHash_exists_weighted_cap"), decl("Oracle/Construction", 315, "strong"), decl("Oracle/Transfer", 337, "to_finite_input"))
 
+#pagebreak()
 == A.4. How the sampling probabilities cancel the digit densities
 
 *Intervals and coins.* Divide the tail into stages $I_j=[X_j,X_(j+1))$ with $X_(j+1) \/ X_j → ∞$. Each stage consists of columns of length $Q_j$, a power of two. Some groups of bits in a column must form allowed digits. The rest are free. In a column starting at $z$, group the eligible integers by their free bits and labels. Select each group, or _key_, with probability $w(z) \/ ρ_j$, where $ρ_j$ is the eligible fraction. Different keys use independent coins. The expected number selected in the column is $Q_j w(z)$.
@@ -403,10 +426,15 @@ The probability is at most one once we start sufficiently late. Indeed $ρ_j≥1
 *Aligning the digits.* Within a column there are $a$ lower groups of bits, one free group and $2r$ upper groups. Each lower group consists of one or two restricted digits and each upper group of one. Lean measures the partition by $d=a+1+r$. Before two digits merge into one restricted digit, their bits spend a stage unrestricted. Thus adjacent stages align: either both read the same restriction or at least one side is free. A later boundary never cuts an earlier restricted digit.
 #pointers(decl("Fang/Grid", 30, "Grid.d"), decl("Fang/GridChange", 59, "Valid.align"), decl("Fang/GridChange", 89, "earlier_edges"), decl("Fang/GridBudget", 69, "match_pair"))
 
-*Why both carries matter.* For stages $i=j$ or $i=j-1$, express both sides in columns of length $Q_j$ without changing the keys or their probabilities. At a fixed target, composing the tables gives approximately $Q_j ρ_i ρ_j$ eligible pairs of low parts, counting both outgoing carries together. The carries lead to adjacent partner columns with nearly equal weights. At most two boundary rows have just one partner. In the other contributing rows, multiplying by the two sampling probabilities cancels the factor $ρ_i ρ_j$ and recovers the model sum up to a small relative error. This product calculation requires a separate correction when two entries share a key.
+*Why both carries matter.* For stages $i=j$ or $i=j-1$, express both sides in columns of length $Q_j$ without changing the keys or their probabilities. Write the two summands as $z+x$ and $z'+y$, with column starts $z,z'$ and $0≤x,y<Q_j$. For $n=t Q_j+v$, $0≤v<Q_j$, we need
+$ x+y=v+e Q_j, quad z+z'=(t-e)Q_j, quad e∈{0,1}. $
+Fixing $z$ leaves two adjacent possibilities for $z'$. The two columns have nearly equal weights. At most two boundary rows have just one partner. In the other contributing rows, composing the tables gives approximately $Q_j ρ_i ρ_j$ eligible pairs of low parts across both carries.
+
+For distinct keys the selection probabilities multiply. Using one representative partner weight for the two adjacent columns, the main term is
+$ (Q_j ρ_i ρ_j) frac(w(z),ρ_i) frac(w(z'),ρ_j) = Q_j w(z) w(z'). $
+The restrictions have disappeared from this expression. If both entries use the same key with probability $p$, the selection probability is $p$, not $p^2$. The proof estimates that contribution separately.
 #pointers(decl("Fang/DigitsMean", 136, "Flat.row_error"), decl("Fang/DigitsColumns", 50, "one_partner_card"), decl("Fang/DigitsEstimate", 124, "estimate_error"))
 
-#pagebreak()
 == A.5. Controlling all targets in one sample
 
 *Same or adjacent stages.* Two ordinary tables, at $v$ and $v-1$ modulo the radix, and a flag for $v=0$ handle both incoming carries. At fixed target and carry, the column pairs with smaller index first share no column. For a self-count, double their contribution and handle the one possible equal-column pair separately. Even distinct integers in that column may share a key.
@@ -417,12 +445,21 @@ Keep a column pair's weight when exactly one distinct pair of keys is selected, 
 *Distant stages.* For a new restriction, test the earlier supports projected onto its bits, both with earlier free bits varying and with them set to zero. Also test a short initial interval. At a given sum, group pairs from $[0,X_j)×I_(j+1)$ by their two keys. Treat repeated pairs as one edge with its multiplicity. Many selected edges force either many disjoint edges or many edges at one vertex. The tests in A.1 bound the multiplicities. Very small first entries are estimated separately.
 #pointers(decl("Fang/Supply", 34, "tests_budget"), decl("Fang/Supply", 94, "test_earlier"), decl("Fang/RemoteBands", 43, "Remote.Rectangle"), decl("Fang/GraphStar", 91, "many_edges_le"), decl("Fang/RemoteFar", 36, "Experiment.far"))
 
-*One set.* Require, at every sum, errors at most $ε log X_(j+1)$ for the self-count on $I_(j+1)$ and the count against $I_j$. Require the actual distant count in one order to be at most that same bound. For fixed $ε>0$, the probability of failing any of these requirements is at most $2^(-j) \/ 4$ for every sufficiently late $j$, uniformly in the last sampled stage beyond it.
+#pagebreak()
+== A.6. One infinite set from finite samples
 
-Choose tolerances tending to zero slowly enough to retain the probability bound. Since $sum_(j≥0) 2^(-j) \/ 4=1\/2$, a union bound gives a successful sample for every finite stretch. Each requirement depends only on membership below $X_(j+2)$. Compactness of ${0,1}^ℕ$ gives a single set satisfying all the late requirements, even though the samples need not agree.
+A different set for each finite interval would not answer Erdős's question. A successful sample for a longer interval need not extend the earlier one. The point is that we can choose the error tolerances before we decide where to stop.
+
+*Requirements at stage $j$.* For every sum, compare the count within $I_(j+1)$ and the count between $I_j$ and $I_(j+1)$ with the corresponding weighted sums. Allow each an error at most $ε log X_(j+1)$. Also require that the actual count between $[0,X_j)$ and $I_(j+1)$, in one order, is at most the same bound. For each fixed $ε>0$ and all sufficiently late $j$, the probability that any requirement at $j$ fails is at most $2^(-j) \/ 4$, uniformly in the final stage sampled.
+
+*Keeping the tolerances fixed across samples.* For each integer $m≥1$ choose a threshold $J_m$ beyond which the probability bound holds for $ε=1\/m$. Increase the thresholds if necessary so that they are strictly increasing. Use tolerance $1\/m$ throughout $J_m≤j<J_(m+1)$. These tolerances tend to zero. At any finite stopping point the probability of even one failure from $J_1$ onwards is at most
+$ sum_(j≥J_1) 2^(-j) \/ 4 ≤ 1\/2. $
+Thus there is a successful sample for every stopping point.
+
+*Passing to a limit.* Choose one such sample at each stopping point, putting zeros beyond its end. Infinitely many samples agree at position $0$. Among those, infinitely many agree at position $1$, and so on. The successive decisions define a set $A$. For any fixed $j≥J_1$, its requirements read only positions below $X_(j+2)$. Some sample extending past that stage agrees with $A$ on this entire prefix. Hence $A$ meets the requirements at $j$. This is the compactness argument in the Lean proof.
 #pointers(decl("Fang/FullTail", 15, "StageGood"), decl("Fang/ExperimentLimit", 18, "Experiment.all_errors"), decl("Fang/Compact", 49, "exists_finite_horizon"), decl("Compactness", 45, "exists_set_forall_ge_of_local_finite_approx"))
 
-== A.6. Why two stages suffice
+== A.7. Why two stages suffice
 
 #grid(columns: (241pt, 1fr), gutter: 15pt, [
   #figure(
@@ -433,8 +470,12 @@ Choose tolerances tending to zero slowly enough to retain the probability bound.
 ], [
   For large $n∈I_j$ we have $2X_(j-1)≤n$, so the larger summand belongs to $I_j$ or $I_(j-1)$. For each of these stages take its self-count, twice the count against its predecessor and twice the count against all earlier stages.
 
-  The distant model terms have a summand below $X_(j-1)$, so Appendix B bounds them by $o(log n)$. The same terms in the actual count are small by A.5. Each stage costs at most $(1+2+2)ε log n$ for large $n$, hence $r_(A)(n)=(w∗w)(n)+o(log n)$.
+  The distant model terms have a summand below $X_(j-1)$, so Appendix B bounds them by $o(log n)$. The corresponding actual count is small by A.6. The factors of two in the other cells account for the two orders of the summands.
 ])
+
+For any $ε>0$, once both tolerances are at most $ε$, the error from the three requirements at each stage is at most $(1+2+2)ε log n$. Summing over the two stages and restoring the distant model terms gives
+$ |r_(A)(n)-(w∗w)(n)| ≤ 10ε log n + o(log n). $
+As $ε$ is arbitrary and $(w∗w)(n)∼c log n$ by Appendix B, we obtain $L(A)=c$ along all integers.#square
 #pointers(decl("Fang/Blocks", 90, "full_tail_identity"), decl("Fang/FullTail", 76, "tail_estimate"), decl("PrescribedLimit", 101, "prescribed_sumRep_limit"))
 
 #set page(header: running([Appendix · Convolution and reproduction]))
@@ -463,7 +504,7 @@ Lean uses the coefficient recurrence directly. The large terms at the two ends e
   Send $n$ and then $K$ to infinity. Together the estimates give $(w∗w)(n)∼c log n$.
 ]
 
-*The moving cutoff in A.6.* For $0<m<n$ the sum over $0≤k<m$ is at most #box[$(2c\/π) log(n+2) sqrt(m\/(n-m))$], since $n-k≥n-m$ and $sum_(1≤k<m) k^(-1\/2)≤2sqrt(m)$. For $m≤X_j$ and $n≥X_(j+1)$ this is $o(log n)$ uniformly, by the gaps between stages.
+*The moving cutoff in A.7.* For $0<m<n$ the sum over $0≤k<m$ is at most #box[$(2c\/π) log(n+2) sqrt(m\/(n-m))$], since $n-k≥n-m$ and $sum_(1≤k<m) k^(-1\/2)≤2sqrt(m)$. For $m≤X_j$ and $n≥X_(j+1)$ this is $o(log n)$ uniformly, by the gaps between stages.
 #pointers(decl("Analysis/Wallis", 297, "centralBinomNormSelfConv"), decl("Analysis/Convolution", 654, "weightedConvTendsto"), decl("Fang/Endpoint", 53, "ideal_pair_uniform"))
 
 == Reproducing the checks and figures
@@ -512,7 +553,7 @@ Here $d$ counts stages in Fang's main text, not the grid parameter of A.4. In ep
 
 At the creation of a restriction in a stage starting at $X_j$, Fang's §5.2 uses at most $2 log_2 X_j+1=O(U)$ tests. We add $O(Y^4)$ tests from C.3. Since $U=O(d Y)$, the total is below $Y^5$ for large radices. Choose all restrictions before sampling, starting late enough to meet the thresholds of Proposition 6 as in #bib(3), §5.1.
 
-*Why the larger cell bound suffices.* Proposition 6 and A.1 give (3)–(6) of #bib(3) and the same carry and repeated-pair bounds. Only the cell bound changes, from $2^16$ to $2^96$. For two fixed keys and a fixed sum, a free digit determines its partner once the incoming carry is known. Each common restriction fixes the outgoing carry and allows at most $2^96$ pairs. Thus in Fang's §6.2 we may take $G=(2^96)^(4d)=2^(384d)$, with at most $2G$ after combining orders in one column.
+*Why the larger cell bound suffices.* Proposition 6 gives (3)–(6) of #bib(3) and the same carry and repeated-pair bounds. Only the cell bound changes, from $2^16$ to $2^96$. For two fixed keys and a fixed sum, a free digit determines its partner once the incoming carry is known. Each common restriction fixes the outgoing carry and allows at most $2^96$ pairs. Thus in Fang's §6.2 we may take $G=(2^96)^(4d)=2^(384d)$, with at most $2G$ after combining orders in one column.
 
 Write $u=log X_j$ and $δ_*=exp(-exp((d\/4)^3))$. Fang's (12) allows any fixed coefficient in the exponent: $G=u^(o(1))$ and $log(1\/δ_*) \/ G → ∞$. Thus the discarded weight $O(G u^(3\/5))$ is $o(u)$ and the tail bound for large weights in his §6.3 remains summable. His §7 uses no cell bound. With (15) and (21), his §8 gives $L(C)=c$ almost surely.
 
